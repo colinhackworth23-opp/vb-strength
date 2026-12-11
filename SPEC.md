@@ -283,7 +283,7 @@ Add these to the short form:
 - Success check: Colin logs the rest of Week 8 without hitting a view-only day.
 
 ### Block 2: strength and power, Dec 14 - Feb 21 (test week Feb 22 - 28)
-- Status: Proposed (Coach, 2026-12-11). Colin approves before Dev builds. Block 2 starts Monday Dec 14, so if the build is not ready, Colin trains Week 1 from the table below and the Program tab is updated by hand.
+- Status: Ready (Coach, 2026-12-11). Colin answered the open questions the same day and the item moved to Ready on that basis; he can still change any number. Block 2 starts Monday Dec 14, so if the build is not ready, Colin trains Week 1 from the table below and the Program tab is updated by hand.
 - Raised by: Coach
 - Problem: Block 1 built a base (10 reps down to 6 at 65-86% of TM). The Week 11 test set new training maxes: squat 255, incline bench 190, hex bar 365 (a grind single), OHP 115 (not retested). Block 2 turns that base into maximal strength and power with fewer reps at higher intensity, without overloading the right pec insertion that flared in late November.
 - Behavior:
@@ -314,7 +314,7 @@ Add these to the short form:
      - RDL and hip thrust go from 3 x 10 to **3 x 8**, with Week 1 loads equal to the last full-effort Block 1 loads (RDL 185 / 205 / 245, hip thrust 305 / 335 / 375); the Sunday run progresses them from there.
      - Single-arm DB clean and jerk stays on Wednesday as in Block 1 (it was dropped only for the test week).
      - Hang clean 4 x 3, front squat 3 x 5, hip thrust, landmine rotation, calves, core and prehab: unchanged.
-  7. **Holiday weeks** (W2 Dec 21 - 27, W3 Dec 28 - Jan 3): if Colin is travelling, he does the home sessions plus one gym day. Missed sessions are skipped, not made up, and the Sunday run must not treat a skipped session as a missed set.
+  7. **Holiday weeks** (W2 Dec 21 - 27, W3 Dec 28 - Jan 3): no travel planned, so no change to the plan. If a session is missed, it is skipped, not made up, and the Sunday run must not treat a skipped session as a missed set.
   8. **Sunday assessment.** Rules tab: `current_block` = `winter-2026-b2`, `block_start` = 2026-12-14, `no_increase_weeks` = `10,11` (Block 2 uses the same week numbers). Everything else as in RULES.md.
 - Rationale: A hypertrophy-strength base followed by a lower-rep, higher-intensity block is the standard sequence for building maximal strength; periodised programmes beat non-periodised ones for maximal strength (Moderate, meta-analytic evidence). The percentages come from the Epley reps-to-failure relationship, aimed at about 4-5 reps in reserve in Week 1 and about 1 in Week 8 (Heuristic: Epley is individual and loosest for the hex bar single). The 70-76% re-entry week and the 20 lb (squat, bench) and 40 lb (hex bar) TM jumps are why Weeks 1-3 are deliberately conservative: the new TMs are test-day numbers after a deload. Pull-up loads are a Heuristic extension of Block 1 (+25 x 4) and the 10-rep test.
 - Limits and assumptions: the hex TM of 365 comes from one grind single; if the Week 3 hex sets (5 reps at 275-290) feel above RPE 8, the Coach lowers the hex TM to 355. The bench TM of 190 comes from 4 reps at 170, an Epley estimate beyond 3 reps. A bench TM change is never made while the pec is symptomatic.
@@ -325,7 +325,7 @@ Add these to the short form:
 - Rollback: tag the repo before the change; switching back to `fall-2026-b1` and the Block 1 program restores the old plan.
 - Dependencies: Colin's approval; the Week 11 test-week code is reused; the Hold item in this file is independent.
 - Success check: By Week 4 all four Block 2 primary lifts are logged weekly with effort ratings; by Week 8 the Coach's TM review shows squat and hex up or held with no pec flare above 3/10; Week 11 shows squat 270+, hex 380+, incline bench 195+ (Heuristic goals), and 11-12 bodyweight pull-ups.
-- Open questions for Colin: travel dates over the holidays; whether any tournament or league play falls between Dec 14 and Feb 21 (changes the deload timing); whether the landmine press is available at your gym.
+- Open questions for Colin: answered 2026-12-11. No travel over the holidays, no tournaments between Dec 14 and Feb 21 (deload stays in Week 10), and his gym has a landmine attachment (landmine press stays in).
 
 ## Backlog / ideas
 - Unticked sets are saved as if done: `saveSession` collects every set box that has a value, whether or not its check circle was ticked, so a set skipped on the day but still showing its planned weight is logged as performed. The Sunday assessment then reads that planned weight as the actual one. Week 8's optional extra sets are the only case handled so far. Needs a decision from Colin and the Coach (save only ticked sets, or warn on unticked ones) before any change, because it alters what gets logged for every exercise. (Raised by: Dev)
@@ -346,7 +346,7 @@ Add these to the short form:
 | 2026-11-09 | Week 11 is defined in program.js, not as a Program tab column | One-off week; avoids a sheet schema change and an Apps Script redeploy | If test weeks become a regular block feature |
 | 2026-11-20 | Read-only lock moves from the whole week to each saved day | Colin saved Friday early and lost editing for the rest of Week 8 | If Colin needs to correct a saved day (an unlock option would be a new item) |
 | 2026-11-09 | Week 8 extra sets are saved only when ticked; the Sunday assessment ignores them | Otherwise a skipped extra set would be logged as done and, for RDL and hip thrust, read as a missed set | After Week 8, with the unticked-sets backlog item |
-| 2026-12-11 | Block 2 proposal: strength and power, TMs squat 255 / bench 190 / hex bar 365 / OHP 115, starts Dec 14 | Week 11 test set new TMs; the right pec flare adds a pain gate for bench and removes dips | Colin's approval; TM reviews in Weeks 4 and 8 |
+| 2026-12-11 | Block 2 proposal: strength and power, TMs squat 255 / bench 190 / hex bar 365 / OHP 115, starts Dec 14 | Week 11 test set new TMs; the right pec flare adds a pain gate for bench and removes dips | TM reviews in Weeks 4 and 8 |
 
 ## Gym friction log
 Real-world annoyances or failures. Each may become an item above.
