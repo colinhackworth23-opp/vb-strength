@@ -282,6 +282,51 @@ Add these to the short form:
 - Rollback: Revert the commit. Old `doneWeeks` entries still exist on the phone, so weeks 1-8 would lock as before.
 - Success check: Colin logs the rest of Week 8 without hitting a view-only day.
 
+### Block 2: strength and power, Dec 14 - Feb 21 (test week Feb 22 - 28)
+- Status: Proposed (Coach, 2026-12-11). Colin approves before Dev builds. Block 2 starts Monday Dec 14, so if the build is not ready, Colin trains Week 1 from the table below and the Program tab is updated by hand.
+- Raised by: Coach
+- Problem: Block 1 built a base (10 reps down to 6 at 65-86% of TM). The Week 11 test set new training maxes: squat 255, incline bench 190, hex bar 365 (a grind single), OHP 115 (not retested). Block 2 turns that base into maximal strength and power with fewer reps at higher intensity, without overloading the right pec insertion that flared in late November.
+- Behavior:
+  1. **Block setup.** New block id `winter-2026-b2` (Sets `Block` column), `PROGRAM_START` = Mon Dec 14 2026. Ten weeks as in Block 1: Weeks 1-9 train, Week 10 deload (Feb 15 - 21), Week 11 test week (Feb 22 - 28) reusing the Week 11 mechanism. The Coach reissues the Week 11 ramps and Floor/Good/Stretch numbers in Week 10 from the Block 2 TMs.
+  2. **Training maxes** (the confirmed Maxes rows): squat 255, bench 190, dl 365, OHP 115. TM stays the estimated max itself, as in Block 1.
+  3. **Primary lifts** (set-by-set % of TM in `pcts`; rounded to the nearest 5 lb by `r5`). Squat and bench have the listed sets; hex bar uses the last 3 values of each week's array.
+
+     | Wk | Phase | Reps | RPE | `pcts` (squat, bench; hex = last 3) | Squat | Incline bench | Hex bar |
+     |---|---|---|---|---|---|---|---|
+     | 1 | Re-entry | 5 | 6 | .70 .72 .74 .76 | 180 / 185 / 190 / 195 | 135 / 135 / 140 / 145 | 265 / 270 / 275 |
+     | 2 | Strength | 5 | 7 | .72 .74 .76 .78 | 185 / 190 / 195 / 200 | 135 / 140 / 145 / 150 | 270 / 275 / 285 |
+     | 3 | Strength | 5 | 7 | .74 .76 .78 .80 | 190 / 195 / 200 / 205 | 140 / 145 / 150 / 150 | 275 / 285 / 290 |
+     | 4 | Strength | 5 | 8 | .76 .78 .80 .82 | 195 / 200 / 205 / 210 | 145 / 150 / 150 / 155 | 285 / 290 / 300 |
+     | 5 | Heavy | 4 | 8 | .78 .80 .82 .84 | 200 / 205 / 210 / 215 | 150 / 150 / 155 / 160 | 290 / 300 / 305 |
+     | 6 | Heavy | 4 | 8-9 | .80 .82 .84 .86 | 205 / 210 / 215 / 220 | 150 / 155 / 160 / 165 | 300 / 305 / 315 |
+     | 7 | Peak | 3 | 8 | .82 .84 .86 .87 | 210 / 215 / 220 / 220 | 155 / 160 / 165 / 165 | 305 / 315 / 320 |
+     | 8 | Peak | 3 | 8-9 | .83 .85 .87 .89 | 210 / 215 / 220 / 225 | 160 / 160 / 165 / 170 | 310 / 320 / 325 |
+     | 9 | Peak (3 sets) | 3 | 9 | .86 .88 .90 | 220 / 225 / 230 | 165 / 165 / 170 | 315 / 320 / 330 |
+     | 10 | Deload | 5 | 5 | .55 .60 .65 | 140 / 155 / 165 | 105 / 115 / 125 | 200 / 220 / 235 |
+
+     - Some loads repeat between weeks because of 5 lb rounding. The step is then the rep drop (5 to 4 to 3) and the weekly effort target. No optional extra sets in Block 2 (`OPTIONAL_LAST_SET` empty).
+     - **TM reviews** at the end of Weeks 4 and 8. The Coach reads the top-set efforts and proposes a TM change (up, hold or down) as a pending proposal; Colin confirms. Nothing changes the TM or the table without his confirm.
+  4. **Pull-ups** (rep-logged, added weight, protocol replaces the Block 1 cue): baseline is 10 bodyweight reps (Week 11, Grind); Block 1 ended at +25 lb x 4. Four sets each week, stop one rep short of failure: W1 +15 x 5, W2 +20 x 5, W3 +20 x 5, W4 +25 x 5, W5 +25 x 4, W6 +30 x 4, W7 +30 x 4, W8 +35 x 3, W9 +40 x 3, W10 bodyweight 2 x 5. The Sunday run keeps skipping pull-ups (rep-logged); the Coach adjusts by hand.
+  5. **Right pec rules.** Incline bench is gated by pain, not only by the table. Before each bench day Colin rates the pec 0-10. Pain 3 or less during the warm-up and the set, and settled by the next morning: run the table. Pain above 3, or still there the next morning: swap the day's bench for floor press or landmine press at the same effort and tell the Coach. Weeks 1-2 bench follows the table with no extra sets. Dips are dropped for Block 2 until Colin reports 0-1/10 pec pain for two weeks in a row (then the Coach reintroduces them with the band).
+  6. **Accessory changes.** Everything else keeps its Block 1 slot, order and increments (Increment values are unchanged). Only these change:
+     - Dips (Wednesday) become **single-arm landmine press**, 3 x 8 per arm, start light; weight chosen by Colin in Week 1 and progressed by the Sunday run. New exercise id needed.
+     - Floor DB fly (home upper) becomes **neutral-grip DB floor press**, 3 x 12, the floor stops the elbow so there is no deep pec stretch. New exercise id needed.
+     - RDL and hip thrust go from 3 x 10 to **3 x 8**, with Week 1 loads equal to the last full-effort Block 1 loads (RDL 185 / 205 / 245, hip thrust 305 / 335 / 375); the Sunday run progresses them from there.
+     - Single-arm DB clean and jerk stays on Wednesday as in Block 1 (it was dropped only for the test week).
+     - Hang clean 4 x 3, front squat 3 x 5, hip thrust, landmine rotation, calves, core and prehab: unchanged.
+  7. **Holiday weeks** (W2 Dec 21 - 27, W3 Dec 28 - Jan 3): if Colin is travelling, he does the home sessions plus one gym day. Missed sessions are skipped, not made up, and the Sunday run must not treat a skipped session as a missed set.
+  8. **Sunday assessment.** Rules tab: `current_block` = `winter-2026-b2`, `block_start` = 2026-12-14, `no_increase_weeks` = `10,11` (Block 2 uses the same week numbers). Everything else as in RULES.md.
+- Rationale: A hypertrophy-strength base followed by a lower-rep, higher-intensity block is the standard sequence for building maximal strength; periodised programmes beat non-periodised ones for maximal strength (Moderate, meta-analytic evidence). The percentages come from the Epley reps-to-failure relationship, aimed at about 4-5 reps in reserve in Week 1 and about 1 in Week 8 (Heuristic: Epley is individual and loosest for the hex bar single). The 70-76% re-entry week and the 20 lb (squat, bench) and 40 lb (hex bar) TM jumps are why Weeks 1-3 are deliberately conservative: the new TMs are test-day numbers after a deload. Pull-up loads are a Heuristic extension of Block 1 (+25 x 4) and the 10-rep test.
+- Limits and assumptions: the hex TM of 365 comes from one grind single; if the Week 3 hex sets (5 reps at 275-290) feel above RPE 8, the Coach lowers the hex TM to 355. The bench TM of 190 comes from 4 reps at 170, an Epley estimate beyond 3 reps. A bench TM change is never made while the pec is symptomatic.
+- UI notes: none beyond the two new exercises and the new pull-up cue text. The pec rating is a one-line note in the session Feedback, not a new field.
+- Data impact: Program tab weeks W1-W10 rewritten (Colin or Coach-supplied values, Dev writes them); two new exercise ids; `PROGRAM_BLOCK` / `PROGRAM_START` changed; Rules tab values updated. No schema change. Block 1 data stays under `fall-2026-b1`.
+- Edge cases: Block 2 start slips (illness, travel): shift all dates, keep week numbers. A missed week: repeat it, do not skip ahead. Week 11 skipped: test in Block 3 Week 1 instead.
+- Risks: heavier loads than Block 1 from the higher TMs; a recurring pec flare; hex bar and bench TMs derived from non-standard top sets.
+- Rollback: tag the repo before the change; switching back to `fall-2026-b1` and the Block 1 program restores the old plan.
+- Dependencies: Colin's approval; the Week 11 test-week code is reused; the Hold item in this file is independent.
+- Success check: By Week 4 all four Block 2 primary lifts are logged weekly with effort ratings; by Week 8 the Coach's TM review shows squat and hex up or held with no pec flare above 3/10; Week 11 shows squat 270+, hex 380+, incline bench 195+ (Heuristic goals), and 11-12 bodyweight pull-ups.
+- Open questions for Colin: travel dates over the holidays; whether any tournament or league play falls between Dec 14 and Feb 21 (changes the deload timing); whether the landmine press is available at your gym.
+
 ## Backlog / ideas
 - Unticked sets are saved as if done: `saveSession` collects every set box that has a value, whether or not its check circle was ticked, so a set skipped on the day but still showing its planned weight is logged as performed. The Sunday assessment then reads that planned weight as the actual one. Week 8's optional extra sets are the only case handled so far. Needs a decision from Colin and the Coach (save only ticked sets, or warn on unticked ones) before any change, because it alters what gets logged for every exercise. (Raised by: Dev)
 - Sets tab Block column: the app writes `fall-2026-b1` as a 12th column, but the live Sets header and all 1,836 rows stop at column 11 (Save ID). The deployed Apps Script is probably older than `apps-script/Code.gs`, and RULES.md step 4 (`block_start`) may have no Block data to filter on. Needs Colin to compare the script in the Apps Script editor. (Raised by: Dev)
@@ -301,6 +346,7 @@ Add these to the short form:
 | 2026-11-09 | Week 11 is defined in program.js, not as a Program tab column | One-off week; avoids a sheet schema change and an Apps Script redeploy | If test weeks become a regular block feature |
 | 2026-11-20 | Read-only lock moves from the whole week to each saved day | Colin saved Friday early and lost editing for the rest of Week 8 | If Colin needs to correct a saved day (an unlock option would be a new item) |
 | 2026-11-09 | Week 8 extra sets are saved only when ticked; the Sunday assessment ignores them | Otherwise a skipped extra set would be logged as done and, for RDL and hip thrust, read as a missed set | After Week 8, with the unticked-sets backlog item |
+| 2026-12-11 | Block 2 proposal: strength and power, TMs squat 255 / bench 190 / hex bar 365 / OHP 115, starts Dec 14 | Week 11 test set new TMs; the right pec flare adds a pain gate for bench and removes dips | Colin's approval; TM reviews in Weeks 4 and 8 |
 
 ## Gym friction log
 Real-world annoyances or failures. Each may become an item above.
