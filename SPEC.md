@@ -393,6 +393,35 @@ Add these to the short form:
 - Success check: by Block 2 Week 4, no accessory is planned below what Colin lifted the previous week unless the run proposed a reduction he accepted, and accessory top sets trend up.
 - Supersedes: "Held or untouched weeks fall back to the old plan (Week 8 hip thrust)", which is closed as folded into this item.
 
+### In-app guide: how to rate and log
+- Status: Ready (Colin asked for it 2026-12-11)
+- Raised by: Colin; content by Coach
+- Problem: Block 2 asks Colin to give effort ratings, log reps, rate the pec, use Minimum/Bonus on home days and review Sunday proposals. The rules live in SPEC.md and chat, not in the app.
+- Behavior: One "How to rate and log" page, reachable in one tap from the menu, plus a small "?" beside the effort chips that opens it at the Effort section. Plain text, works offline (cached like the rest of the app). Dev chooses layout; the Coach owns the wording below and changes it only through this item.
+- Content (use as written):
+  - **Effort (Easy / Right / Grind)** — rate the hardest set of the exercise.
+    - Easy: 4 or more reps left. Bar speed stayed fast.
+    - Right: about 2-3 reps left. Hard but clean.
+    - Grind: 0-1 reps left, slow reps, or form slipped.
+    - Not sure? Pick Right. Sunday uses this rating to set next week's weight: Easy goes up more, Right goes up a little, Grind comes down a little.
+  - **Reps** — the box is filled with the planned reps. Change it only if you did more or fewer. Fewer reps lowers next week's suggestion; more raises it.
+  - **Notes** — anything worth knowing next week: a form issue, a swap, how a joint felt. Writing "pain" flags the exercise for the Coach.
+  - **Pec rating (incline bench note)** — write `pec N/10` every bench day.
+    - 0-3 during warm-up and sets: run the plan.
+    - Above 3, or still sore the morning after the last bench day: swap to DB floor press (fill in the swap row) and tell the Coach.
+    - Two bench days in a row at 0-1: dips can start coming back.
+  - **Knee** — Bulgarian split squat or any lower lift above 3/10 knee pain: stop the set and note it.
+  - **Home days: Minimum and Bonus** — Minimum takes about 10 minutes and counts as a full session. Bonus is optional. A skipped home day is never a missed session.
+  - **Sunday suggestions** — every Sunday night the app suggests next week's accessory weights. Accept, edit or decline each one; nothing changes until you do. A suggestion can go down after a Grind or missed reps; that is on purpose.
+  - **Check-ins** — answer honestly; a poor recovery answer makes the Coach hold or trim the next week.
+  - **Volleyball** — log every session, with how it felt and any pain. Forgot one? Pick the date it happened.
+  - **Test week (Week 11)** — pick Floor, Good or Stretch from how the last warm-up single moved: fast and smooth = Stretch, normal = Good, slow or tired = Floor. Stop on any pain or failing form.
+- Acceptance criteria:
+  - The page opens from the menu and from the "?" beside the effort chips, with no network.
+  - The text matches this item.
+  - Opening and closing it does not change or lose anything typed in the session.
+- Rationale: Ratings only drive good suggestions if they are given the same way every time (Heuristic).
+
 ## Backlog / ideas
 - Unticked sets are saved as if done: `saveSession` collects every set box that has a value, whether or not its check circle was ticked, so a set skipped on the day but still showing its planned weight is logged as performed. The Sunday assessment then reads that planned weight as the actual one. Week 8's optional extra sets are the only case handled so far. Needs a decision from Colin and the Coach (save only ticked sets, or warn on unticked ones) before any change, because it alters what gets logged for every exercise. (Raised by: Dev)
 - Sets tab Block column: the app writes `fall-2026-b1` as a 12th column, but the live Sets header and all 1,836 rows stop at column 11 (Save ID). The deployed Apps Script is probably older than `apps-script/Code.gs`, and RULES.md step 4 (`block_start`) may have no Block data to filter on. Needs Colin to compare the script in the Apps Script editor. (Raised by: Dev)
