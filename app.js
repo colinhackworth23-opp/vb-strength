@@ -1,6 +1,5 @@
 // VB Strength — app logic
 
-const CURRENT_WEEK = 1;
 const DAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const TM = { squat:255, bench:190, dl:365, ohp:115 }; // Block 2 starting TMs; the phone's saved TMs override these
 
@@ -441,9 +440,11 @@ function getSessionLiftBests(weekN, dayN) {
     liftRaw[exKey][s][type] = inp.value;
   });
   const sessionLifts = [];
+  const swapped = benchSwapped(weekN, dayN);
   Object.entries(liftRaw).forEach(([exKey, sets]) => {
     const liftKey = matchPrimaryLiftKey(exKey);
     if (!liftKey) return;
+    if (swapped && liftKey === 'bench') return; // bench swapped out today: its boxes are not real sets
     // Find the best e1rm-producing set across this session for this lift
     let best = null;
     Object.values(sets).forEach(set => {
@@ -949,6 +950,7 @@ function getSuggestion(ex, weekN) {
   if (isRepLogged(ex.id || ex.name)) return null; // reps are not weight — no suggestions for rep-logged exercises
   const last = getLastTime(ex.id || ex.name);
   if (!last) return null;
+  if (last.date < blockForWeek(weekN).start) return null; // last time was in an earlier block (e.g. the half-volume test week): not a guide to this plan
   const lastTop = numericTop(last.sets);
   if (lastTop === null) return null;
   const off = getProgOffset(ex.name);
@@ -1348,7 +1350,7 @@ function buildGymDay(weekN, slot, w, loads, calDay) {
   } else if (loads[primaryKey] && loads[primaryKey].ws.length) {
     const pairNote = slot === 'pushPull' ? ' · SS A with chest-supported row' : '';
     h += `<div class="section"><div class="section-header">${liftNames[primaryKey]} · primary lift${pairNote}</div>${liftRows(loads, primaryKey, liftNames[primaryKey], w, slotIdx, locked)}</div>`;
-    if (slot === 'pushPull' && !w.deload) h += `<div class="section"><div class="section-header">Bench swap · only if the pec says so</div>${accRow({ ...BENCH_SWAP, sets: BENCH_SWAP.sets.slice() }, weekN, slotIdx, false, locked)}</div>`;
+    if (slot === 'pushPull') h += `<div class="section"><div class="section-header">Bench swap · only if the pec says so</div>${accRow({ ...BENCH_SWAP, sets: BENCH_SWAP.sets.slice() }, weekN, slotIdx, false, locked)}</div>`;
   }
   h += `<div class="section"><div class="section-header">Accessories · tap for cues + last time</div>${accRows(ACC[slot], weekN, slotIdx, false, locked)}</div>`;
   // Conditioning finisher — Friday only, from Week 3, always last training item
@@ -1765,7 +1767,7 @@ function buildWeekContent(weekIdx) {
 function renderWeekStrip() {
   document.getElementById('weekStrip').innerHTML = WEEKS.map((w, i) => {
     const done = isWeekComplete(w.n);
-    const cls = done ? 'done' : (w.n === CURRENT_WEEK ? 'current' : 'upcoming');
+    const cls = done ? 'done' : (w.n === getTodayWeekIdx() + 1 ? 'current' : 'upcoming');
     return `<button class="week-pill ${cls}${i===currentWeekIdx?' active':''}" onclick="switchWeek(${i})">W${w.n}<div class="wdot"></div></button>`;
   }).join('');
 }

@@ -368,6 +368,7 @@ Add these to the short form:
     - Conditioning finisher: keeps Block 1's week-by-week cells (none in Weeks 1 - 2, 6 - 8 rounds after).
     - New cues and day callouts are short factual text from this item; the Coach can reword them in the Program tab.
   - 2026-12-11 fix: Block 2's weeks were on screen before Monday but still carried Block 1's "Completed" marks, saved-day locks and typed values. Each week now belongs to a block (`blockForWeek`): before Dec 14 only the current test week is Block 1; Weeks 1 - 10 are Block 2 (their own saves, locks and tag). On the first open, Block 1's notes for every week except the test week move to the phone's archive; the rest follow on Monday. Proposals made before Dec 14 are hidden now, not only from Monday.
+  - 2026-12-11 review fixes: (1) the "Last time … Drop N" suggestion compared Block 2's plan with the Block 1 test week (RDL would have said "Drop 45"); suggestions now ignore last-time data from before the week's block started (the "Last:" line still shows it). (2) The bench swap row now also shows in the deload week. (3) A swapped-out bench no longer counts toward PR detection. (4) The orange "current week" dot was fixed on W1 since Block 1; it now follows today's week.
   - **Pec swap row.** Wednesday shows "Bench swap: DB floor press" (4 empty sets) under incline bench. Any value typed there stops that day's incline bench sets saving.
   - **Home days.** Minimum exercises carry a "Minimum" badge and their bonus sets a "bonus" tag; other exercises carry "Bonus". Bonus sets save only when ticked.
   - **Pull-ups.** Cells like `+15×5` show the load as the label and "5 reps" as the hint in the empty reps box.
@@ -453,6 +454,9 @@ Add these to the short form:
   - Coach view: pain notes and VB sessions are in that data, so this is worth fixing, but it is Colin's decision on trade-offs. Not blocking any training work.
 - Sunday assessment and pull-ups: the Sunday run skips pull-ups today only because they have no Increment and a non-numeric plan. If someone adds an Increment to a pull-up row in the Program tab, the run could read `6 reps` as a weight of 6. The Coach's rule is that it must not read rep counts as weight; suggest adding a "skip rep-logged exercises (weighted-pull-up, pull-up-practice-doorframe-bar, banded-negative-pull-up, scapular-pull-up)" line to RULES.md step 4. RULES.md is the Coach's file, so Dev has not changed it. (Raised by: Dev)
 - Last-session performance for rep-logged exercises, after the pull-up item and the Coach's answers.
+
+- Day strip colors are left over from an older program (Wednesday is coloured as a volleyball day, Saturday as a pump day). Cosmetic. (Raised by: Dev, 2026-12-11 review)
+- Unticked home-day minimum sets still save (same as the backlog item above): a home day saved without doing it logs the prefilled BW sets. Same decision covers it. (Raised by: Dev, 2026-12-11 review)
 
 ## Decision log
 | Date | Decision | Why | Revisit when |
