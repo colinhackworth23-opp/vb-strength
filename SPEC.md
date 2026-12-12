@@ -355,6 +355,17 @@ Add these to the short form:
 - Success check: By Week 4 all four Block 2 primary lifts are logged weekly with effort ratings; by Week 8 the Coach's TM review shows squat and hex up or held with no pec flare above 3/10; Week 11 shows squat 270+, hex 380+, incline bench 195+ (Heuristic goals), and 11-12 bodyweight pull-ups.
 - Open questions for Colin: answered 2026-12-11. No travel over the holidays, no tournaments between Dec 14 and Feb 21 (deload stays in Week 10), and his gym has a landmine attachment (landmine press stays in).
 
+### Volleyball log: choose the date (log a past session)
+- Status: Ready (Colin asked for it 2026-12-11)
+- Raised by: Colin; written by Coach
+- Problem: `saveVBSession` always stamps today's date, so a session Colin forgot to log can only be saved as if it happened today. The Coach uses VB Sessions to judge playing load against lifting, and a wrong date puts the load in the wrong week. The last logged session is Sep 2.
+- Behavior: The volleyball logger gets a date field, defaulting to today, that can be set to any day in the past 30 days (no future dates). The saved row uses that date. Nothing else about the logger changes.
+- Acceptance criteria:
+  - Opening the logger shows today's date; saving without touching it behaves exactly as now.
+  - Choosing a past date saves the row with that date in the VB Sessions tab, and the activity feed shows it on that day.
+  - A future date or a date more than 30 days back cannot be saved.
+- Rationale: Heuristic. Playing load only helps the Coach if it lands in the right week.
+
 ## Backlog / ideas
 - Unticked sets are saved as if done: `saveSession` collects every set box that has a value, whether or not its check circle was ticked, so a set skipped on the day but still showing its planned weight is logged as performed. The Sunday assessment then reads that planned weight as the actual one. Week 8's optional extra sets are the only case handled so far. Needs a decision from Colin and the Coach (save only ticked sets, or warn on unticked ones) before any change, because it alters what gets logged for every exercise. (Raised by: Dev)
 - Sets tab Block column: the app writes `fall-2026-b1` as a 12th column, but the live Sets header and all 1,836 rows stop at column 11 (Save ID). The deployed Apps Script is probably older than `apps-script/Code.gs`, and RULES.md step 4 (`block_start`) may have no Block data to filter on. Needs Colin to compare the script in the Apps Script editor. (Raised by: Dev)
