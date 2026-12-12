@@ -378,7 +378,7 @@ Add these to the short form:
      - Adjust: Right with all reps done (`r ≥ R`) adds one Increment on top (the overload step, since the formula alone returns the same weight). Easy is never less than +1 Increment. Grind is never less than −1 Increment.
      - Cap the change at ±`max_jump_pct` (10%) of `w`. Round to the nearest Increment.
      - Apply the same change in pounds to every set in the plan cell, keeping its shape (e.g. 185 / 205 / 245 with +10 → 195 / 215 / 255). The `To` keeps the plan's number of sets.
-     - Worked examples (hip thrust, 3 × 8, top set 375, Increment 10): Right, 8 reps → 385. Easy, 8 reps → 390. Grind, 8 reps → 360. Right but 6 reps → about 355.
+     - Worked examples (hip thrust, 3 × 8, top set 375, Increment 10): Right, 8 reps → 385. Easy, 8 reps → 390. Grind, 8 reps → 360. Right but 6 reps → 360.
   3. **Exercises with planned reps above 12** (lateral raises, face pulls, most calf work) keep the old rule: Easy +`easy_steps`, Right +`right_steps`, Grind repeat the last weights. Epley is unreliable that high.
   4. **Always propose when the result differs from next week's plan**, up or down (replaces "only if above what the plan already says"). This removes the fall-back problem: a Grind or a missed rep gives a "repeat" or "reduce" proposal instead of silence. Exception: after Block 2 Week 1 (the re-entry week at about 90%), propose only increases, so the planned Week 2 loads are not pulled down.
   5. **Pain note on an exercise:** propose repeating the last weights, flag it "pain: Coach to review", and the Coach decides any reduction that week. A missed set (fewer sets logged than planned, not counting bonus or optional sets) proposes repeating the last weights.
