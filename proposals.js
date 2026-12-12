@@ -60,7 +60,7 @@ function buildProposals(rows) {
 }
 function proposalBeforeBlock(created) {
   const t = Date.parse(created);
-  return !isNaN(t) && typeof PROGRAM_START !== 'undefined' && t < PROGRAM_START.getTime();
+  return !isNaN(t) && typeof DATA_BLOCK !== 'undefined' && t < DATA_BLOCK.start.getTime(); // the weeks on screen are this block's
 }
 function proposalRowsFrom(data) {
   const rows = (data && data.rows ? data.rows.slice(1) : []).concat(pendingRows(PROPOSALS_TAB));

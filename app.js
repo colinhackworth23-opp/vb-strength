@@ -25,13 +25,18 @@ function saveTMToCache() {
 }
 // Read-only lock, per day: a day locks once the Sets tab (or the outbox) has a row for that week + weekday.
 // Weeks that were completed and are over keep the old whole-week lock. Nothing is deleted by locking.
-let SAVED_DAYS = new Set();
+let SAVED_DAYS = {}; // block id → Set of 'Week N|Day' saved in that block
+// Which block a week on screen belongs to. The weeks shown are the new block's, except that before it starts
+// the week we are in (the old block's test week) is still the old block's: its saves, locks and ticks stay Block 1.
+function blockForWeek(weekN) {
+  return (CURRENT_BLOCK !== DATA_BLOCK && weekN === getTodayWeekIdx() + 1) ? CURRENT_BLOCK : DATA_BLOCK;
+}
 function isWeekDone(weekN) { // whole-week lock (past weeks only)
   const w = WEEKS[weekN - 1];
   const cache = loadCache();
   return weekLockedAsWhole(weekN, !!(w && w.done), cache.doneWeeks, getTodayWeekIdx() + 1);
 }
-function isDaySaved(weekN, calDay) { return SAVED_DAYS.has(savedDayKey('Week ' + weekN, DAY_NAMES[calDay])); }
+function isDaySaved(weekN, calDay) { const set = SAVED_DAYS[blockForWeek(weekN).id]; return !!set && set.has(savedDayKey('Week ' + weekN, DAY_NAMES[calDay])); }
 function isDayLocked(weekN, calDay) { return isWeekDone(weekN) || isDaySaved(weekN, calDay); }
 function lockBannerHTML(weekN, calDay) {
   const msg = isWeekDone(weekN) ? `✓ Week ${weekN} completed — view only` : `✓ ${DAY_NAMES[calDay]} saved — view only`;
@@ -201,13 +206,41 @@ function restoreCheckmarks() {
 // (nothing is deleted) and set the new block's starting TMs once.
 const BLOCK_LABEL_N = 2; // the weeks on screen are Block 2's
 const BLOCK_SCOPED_KEYS = ['inputs', 'checks', 'effort', 'verdicts', 'readiness', 'checkins', 'prog', 'progSig', 'sugDismiss', 'testTMs', 'doneWeeks'];
+// Keys of week-scoped notes: inputs/checks/readiness/verdicts/check-ins start "w{N}", effort taps "{N}|"
+function noteWeek(k) { const m = /^w(\d+)(?!\d)/.exec(k) || /^(\d+)\|/.exec(k); return m ? parseInt(m[1], 10) : null; }
+function archiveNotes(c, block, keep) {
+  if (!c.archive) c.archive = {};
+  const arch = c.archive[block] || (c.archive[block] = {});
+  BLOCK_SCOPED_KEYS.forEach(k => {
+    const v = c[k];
+    if (v === undefined) return;
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      const stay = {};
+      arch[k] = arch[k] || {};
+      Object.keys(v).forEach(key => { if (keep && keep(k, key)) stay[key] = v[key]; else arch[k][key] = v[key]; });
+      if (Object.keys(stay).length) c[k] = stay; else delete c[k];
+    } else if (!(keep && keep(k, null))) { arch[k] = v; delete c[k]; }
+  });
+}
 function migrateBlockCache() {
   const c = loadCache();
   const was = c.block || 'fall-2026-b1'; // older phones never recorded a block
-  if (was === PROGRAM_BLOCK) { if (!c.block) { c.block = PROGRAM_BLOCK; saveCache(c); } return false; }
-  if (!c.archive) c.archive = {};
-  const arch = c.archive[was] || (c.archive[was] = {});
-  BLOCK_SCOPED_KEYS.forEach(k => { if (c[k] !== undefined) { arch[k] = c[k]; delete c[k]; } });
+  if (was === PROGRAM_BLOCK) {
+    // Before the new block starts: its weeks are already on screen, so move the old block's notes for every week
+    // except the one we are in (the test week, still being logged) out of the way now.
+    if (PROGRAM_BLOCK !== DATA_BLOCK.id && c.preArchived !== DATA_BLOCK.id) {
+      const cw = getTodayWeekIdx() + 1;
+      archiveNotes(c, was, (k, key) => k === 'testTMs' || (key !== null && noteWeek(key) === cw));
+      c.preArchived = DATA_BLOCK.id;
+      c.block = was;
+      saveCache(c);
+      return true;
+    }
+    if (!c.block) { c.block = PROGRAM_BLOCK; saveCache(c); }
+    return false;
+  }
+  archiveNotes(c, was, null); // everything left from the old block
+  delete c.preArchived;
   if (CURRENT_BLOCK.tms) c.tms = { ...CURRENT_BLOCK.tms };
   c.block = PROGRAM_BLOCK;
   saveCache(c);
@@ -315,7 +348,8 @@ function currentHistory() {
   return entries.concat(historyFromSets(pendingRows('Sets')).map(e => ({ ...e, order: e.order + 1e6 })));
 }
 function applyHistory(entries) {
-  SAVED_DAYS = savedDaySetFrom(entries, PROGRAM_BLOCK, PROGRAM_START);
+  SAVED_DAYS = {};
+  BLOCKS.forEach(b => { SAVED_DAYS[b.id] = savedDaySetFrom(entries, b.id, b.start); });
   Object.keys(LAST_TIME).forEach(k => delete LAST_TIME[k]);
   if (!entries.length) return;
   Object.keys(PR_HISTORY).forEach(k => PR_HISTORY[k] = { e1rm: 0, repMaxes: {} });
@@ -1921,7 +1955,7 @@ async function saveSession(weekN, dayN, dayLabelOverride, btnEl) {
       sets.forEach((v, i) => {
         if (v === undefined || v === null || v === '' || v === '-' || /^-×/.test(v)) return;
         const pv = parseSetValue(v);
-        setRows.push([date, `Week ${weekN}`, dayLabel, session, id, name, i + 1, String(v), pv.weight, pv.reps, '', PROGRAM_BLOCK]);
+        setRows.push([date, `Week ${weekN}`, dayLabel, session, id, name, i + 1, String(v), pv.weight, pv.reps, '', blockForWeek(weekN).id]);
       });
     });
     // Effort taps (Easy / Right / Grind + note) travel in their own small job

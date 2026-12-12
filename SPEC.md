@@ -367,6 +367,7 @@ Add these to the short form:
     - Banded negative pull-ups: left out of Block 2 (they belonged to the Block 1 pull-up protocol this replaces).
     - Conditioning finisher: keeps Block 1's week-by-week cells (none in Weeks 1 - 2, 6 - 8 rounds after).
     - New cues and day callouts are short factual text from this item; the Coach can reword them in the Program tab.
+  - 2026-12-11 fix: Block 2's weeks were on screen before Monday but still carried Block 1's "Completed" marks, saved-day locks and typed values. Each week now belongs to a block (`blockForWeek`): before Dec 14 only the current test week is Block 1; Weeks 1 - 10 are Block 2 (their own saves, locks and tag). On the first open, Block 1's notes for every week except the test week move to the phone's archive; the rest follow on Monday. Proposals made before Dec 14 are hidden now, not only from Monday.
   - **Pec swap row.** Wednesday shows "Bench swap: DB floor press" (4 empty sets) under incline bench. Any value typed there stops that day's incline bench sets saving.
   - **Home days.** Minimum exercises carry a "Minimum" badge and their bonus sets a "bonus" tag; other exercises carry "Bonus". Bonus sets save only when ticked.
   - **Pull-ups.** Cells like `+15×5` show the load as the label and "5 reps" as the hint in the empty reps box.

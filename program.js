@@ -17,6 +17,9 @@ function pickBlock(now) {
 const CURRENT_BLOCK = pickBlock(new Date());
 const PROGRAM_BLOCK = CURRENT_BLOCK.id;
 const PROGRAM_START = CURRENT_BLOCK.start; // Monday of Week 1 of the current block (local time)
+// The block whose weeks the app shows (WEEKS and the Program tab below). Before it starts, only the week we are in
+// (the old block's test week) still belongs to the old block; see blockForWeek in app.js.
+const DATA_BLOCK = BLOCKS[BLOCKS.length - 1];
 
 // Weeks where the LAST set of an exercise is an optional extra (Block 1 Week 8 only). Block 2 has none.
 // Skipping one is not a missed set: it is not saved unless checked, and the progress bar and verdict chip do not wait for it.
