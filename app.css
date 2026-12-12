@@ -786,6 +786,14 @@ body {
   color: var(--ok);
 }
 
+.acc-x { font-family: var(--f-num); font-size: 12px; color: var(--ink-4); }
+.acc-reps {
+  width: 40px; height: 44px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--bg-1);
+  font-family: var(--f-num); font-size: 15px; font-weight: 600; text-align: center; color: var(--ink-2); outline: none;
+}
+.acc-reps:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px var(--accent-bg); }
+.acc-reps:disabled { opacity: 0.7; }
+
 /* Rep-logged sets (pull-ups): planned load is a label, the box is for reps */
 .set-load {
   min-width: 60px;
@@ -2320,3 +2328,22 @@ body.prop-sheet-open { overflow: hidden; }
 .test-tm-input { width: 84px; min-height: 44px; font-family: var(--f-num); font-size: 18px; text-align: center; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); }
 .test-tm-line .prog-chip { min-height: 44px; }
 .test-done { font-weight: 700; margin-top: 6px; }
+
+/* How to rate and log */
+.guide-body { padding: 8px 16px 12px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.guide-body p { margin: 0 0 6px; }
+.guide-body ul { margin: 0; padding-left: 18px; }
+.guide-body li { margin: 3px 0; }
+.guide-body code { font-family: var(--f-num); font-size: 13px; }
+.eff-help {
+  width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line-2); background: transparent;
+  font-family: var(--f-num); font-size: 14px; font-weight: 700; color: var(--ink-3); flex-shrink: 0;
+}
+
+/* Volleyball logger date */
+.vb-date {
+  width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); color: var(--ink); font-family: var(--f-num); font-size: 15px;
+}
+.vb-date:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.vb-date-err { margin-top: 6px; font-size: 12px; color: var(--bad); }

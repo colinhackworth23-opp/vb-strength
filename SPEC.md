@@ -375,7 +375,7 @@ Add these to the short form:
   - **Rollback.** Revert the commits after `9abc02b`, copy `Program fall-2026-b1` back over Program, and set the Rules tab back to `fall-2026-b1` / 2026-09-28. (A git tag could not be pushed from here.)
 
 ### Volleyball log: choose the date (log a past session)
-- Status: Ready (Colin asked for it 2026-12-11)
+- Status: Building (Dev 2026-12-11: built, tested, pushed; not Shipped until Colin logs a past session on his phone). Was: Ready (Colin asked for it 2026-12-11)
 - Raised by: Colin; written by Coach
 - Problem: `saveVBSession` always stamps today's date, so a session Colin forgot to log can only be saved as if it happened today. The Coach uses VB Sessions to judge playing load against lifting, and a wrong date puts the load in the wrong week. The last logged session is Sep 2.
 - Behavior: The volleyball logger gets a date field, defaulting to today, that can be set to any day in the past 30 days (no future dates). The saved row uses that date. Nothing else about the logger changes.
@@ -384,9 +384,10 @@ Add these to the short form:
   - Choosing a past date saves the row with that date in the VB Sessions tab, and the activity feed shows it on that day.
   - A future date or a date more than 30 days back cannot be saved.
 - Rationale: Heuristic. Playing load only helps the Coach if it lands in the right week.
+- Dev notes (2026-12-11): a date field at the top of the logger, today by default, limited to the last 30 days (the Save button stays off for any other date). The row's Date column is the chosen day.
 
 ### Accessory progression formula with logged reps (replaces the step rule and the Hold item)
-- Status: Ready (Colin approved 2026-12-11: "do formula with adding rep count")
+- Status: Building for part 1 (Dev 2026-12-11: reps boxes built, tested, pushed). Parts 2-5 are the Sunday run (Coach: RULES.md and the scheduled-task prompt). Was: Ready (Colin approved 2026-12-11: "do formula with adding rep count")
 - Raised by: Colin; written by Coach
 - Problem: The Sunday run adds 2 / 1 / 0 increments for Easy / Right / Grind. The step sizes are arbitrary, a Grind produces no proposal, and "propose only if above the plan" lets the next week fall back to an old, lower plan (the Week 8 hip thrust). Accessories log weight only, so the run assumes every planned rep was done.
 - Behavior:
@@ -411,9 +412,10 @@ Add these to the short form:
 - Dependencies: Block 2 setup; proposals filtered to the current block.
 - Success check: by Block 2 Week 4, no accessory is planned below what Colin lifted the previous week unless the run proposed a reduction he accepted, and accessory top sets trend up.
 - Supersedes: "Held or untouched weeks fall back to the old plan (Week 8 hip thrust)", which is closed as folded into this item.
+- Dev notes (2026-12-11): a reps box sits beside each weight box when the exercise has an Increment and the set's plan is a plain number. Planned reps come from the "Sets × reps" column ("3 × 8", "8 ea", "2 × 8 per leg"). Saved as `weight×reps` (Weight and Reps columns filled); a cleared box saves the planned reps. Single-arm DB clean and jerk has no Increment, so it gets no reps box. Home Bulgarian split squat (`8 ea`) and home band external rotation (`15 ea`, plan in lb) do get one.
 
 ### In-app guide: how to rate and log
-- Status: Ready (Colin asked for it 2026-12-11)
+- Status: Building (Dev 2026-12-11: built, tested, pushed; not Shipped until Colin opens it on his phone). Was: Ready (Colin asked for it 2026-12-11)
 - Raised by: Colin; content by Coach
 - Problem: Block 2 asks Colin to give effort ratings, log reps, rate the pec, use Minimum/Bonus on home days and review Sunday proposals. The rules live in SPEC.md and chat, not in the app.
 - Behavior: One "How to rate and log" page, reachable in one tap from the menu, plus a small "?" beside the effort chips that opens it at the Effort section. Plain text, works offline (cached like the rest of the app). Dev chooses layout; the Coach owns the wording below and changes it only through this item.
@@ -440,6 +442,7 @@ Add these to the short form:
   - The text matches this item.
   - Opening and closing it does not change or lose anything typed in the session.
 - Rationale: Ratings only drive good suggestions if they are given the same way every time (Heuristic).
+- Dev notes (2026-12-11): a fifth "Guide" button in the bottom menu; a "?" beside every Felt row opens it at Effort. The text is part of the page, so it works offline. Screens are only hidden, so nothing typed is lost.
 
 ## Backlog / ideas
 - Unticked sets are saved as if done: `saveSession` collects every set box that has a value, whether or not its check circle was ticked, so a set skipped on the day but still showing its planned weight is logged as performed. The Sunday assessment then reads that planned weight as the actual one. Week 8's optional extra sets are the only case handled so far. Needs a decision from Colin and the Coach (save only ticked sets, or warn on unticked ones) before any change, because it alters what gets logged for every exercise. (Raised by: Dev)

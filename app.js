@@ -232,14 +232,14 @@ function buildCacheKey(inp) {
 function applyCachedInputs() {
   const cache = loadCache();
   if (!cache.inputs) return;
-  document.querySelectorAll('.lift-input, .set-input').forEach(inp => {
+  document.querySelectorAll('.lift-input, .set-input, .acc-reps').forEach(inp => {
     const key = buildCacheKey(inp);
     if (cache.inputs[key] !== undefined) inp.value = cache.inputs[key];
   });
 }
 // Wire up input change listeners — run after each render
 function attachCacheListeners() {
-  document.querySelectorAll('.lift-input, .set-input').forEach(inp => {
+  document.querySelectorAll('.lift-input, .set-input, .acc-reps').forEach(inp => {
     if (inp.dataset.cacheWired) return;
     inp.dataset.cacheWired = '1';
     const key = buildCacheKey(inp);
@@ -1099,6 +1099,7 @@ function effortRowHTML(weekN, dayN, exid, name) {
     <div class="effort-line">
       <span class="prog-q">Felt</span>
       ${chip('easy')}${chip('right')}${chip('grind')}
+      <button class="eff-help" onclick="openGuide('effort')" aria-label="How to rate">?</button>
       <button class="eff-note-btn${noteOpen ? ' has-note' : ''}" onclick="toggleEffortNote(this)" aria-label="Add a note">${noteOpen ? 'Note ✓' : 'Note'}</button>
     </div>
     <textarea class="eff-note" rows="2" maxlength="400" placeholder="Anything worth telling Claude — pain, gear, how the last reps moved"${noteOpen ? '' : ' hidden'} oninput="saveEffortNote(this)">${(cur.n || '').replace(/</g, '&lt;')}</textarea>
@@ -1140,10 +1141,19 @@ function collectFeedbackRows(weekN, dayN, session, date, dayLabel) {
   return rows;
 }
 
+// Planned reps from the exercise's "Sets × reps" text: "3 × 8" → 8, "8 ea" → 8, "2 × 8 per leg" → 8. null if none.
+function plannedRepsFromMeta(meta) {
+  const s = String(meta || '');
+  let m = /[×x]\s*(\d{1,2})\b/.exec(s);
+  if (m) return parseInt(m[1], 10);
+  m = /^\s*(\d{1,2})\s*(ea|reps?)\b/i.exec(s);
+  return m ? parseInt(m[1], 10) : null;
+}
 function accRow(ex, weekN, dayN, isWorking, locked, prep) {
   const idBase = `w${weekN}d${dayN}${ex.name.replace(/\s/g,'').substring(0,8)}`;
   const nologAttr = prep ? ' data-nolog="1"' : '';
   const repLogged = isRepLogged(ex.id || ex.name);
+  const plannedReps = plannedRepsFromMeta(ex.meta || ex.vol);
   const inputs = ex.sets.map((v, si) => {
     const id = `${idBase}s${si}`;
     const disAttr = locked ? ' disabled' : '';
@@ -1165,12 +1175,14 @@ function accRow(ex, weekN, dayN, isWorking, locked, prep) {
     </div>`;
     }
     const bonus = !prep && ex.homeMin !== undefined && si >= ex.homeMin;
+    // Loaded accessories log reps too (SPEC "Accessory progression formula"), prefilled with the planned reps
+    const repsBox = !prep && !!ex.inc && plannedReps !== null && /^\d+(?:\.\d+)?$/.test(String(v).trim());
     const opt = bonus || (!prep && isOptionalSet(weekN, ex.id || exId(ex.name), si, ex.sets.length));
     const optAttr = opt ? ' data-optional="1"' : '';
     return `<div class="set-wrap">
       <span class="set-lbl">S${si+1}${opt ? `<span class="opt-tag">${bonus ? 'bonus' : 'optional'}</span>` : ''}</span>
       <div class="set-input-row">
-        <input id="${id}" class="set-input" data-week="${weekN}" data-day="${dayN}" data-ex="${ex.name}" data-exid="${ex.id || exId(ex.name)}" data-s="${si}" type="text" value="${v}" inputmode="text"${optAttr}${disAttr}${nologAttr}>
+        <input id="${id}" class="set-input" data-week="${weekN}" data-day="${dayN}" data-ex="${ex.name}" data-exid="${ex.id || exId(ex.name)}" data-s="${si}" type="text" value="${v}" inputmode="text"${optAttr}${disAttr}${nologAttr}>${repsBox ? `<span class="acc-x">×</span><input class="acc-reps" data-week="${weekN}" data-day="${dayN}" data-ex="${ex.name}" data-s="${si}" data-type="reps" data-plan-reps="${plannedReps}" type="text" value="${plannedReps}" inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-label="Reps for set ${si+1}" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,2)"${optAttr}${disAttr}>` : ''}
         ${!locked ? `<div class="set-check"${optAttr} onclick="${checkFn}"></div>` : ''}
       </div>
     </div>`;
@@ -1778,12 +1790,18 @@ function switchDay(idx) {
   setTimeout(updateProgress, 50);
 }
 
+// The "?" beside the effort chips: open the guide at a section. Screens are only hidden, so nothing typed is lost.
+function openGuide(section) {
+  showScreen('guide');
+  const el = document.getElementById('guide-' + (section || 'effort'));
+  if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' });
+}
 function showScreen(name) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-'+name).classList.add('active');
   document.getElementById('mainHeader').style.display = name==='program' ? 'block' : 'none';
   document.getElementById('appBanner').style.display = name==='program' ? 'block' : 'none';
-  ['program','warmup','activity','maxes'].forEach(n => {
+  ['program','warmup','activity','guide','maxes'].forEach(n => {
     const icon = document.getElementById('ni-'+n);
     const lbl = document.getElementById('nl-'+n);
     if (icon) icon.className = 'nav-icon'+(n===name?' on':'');
@@ -1844,7 +1862,14 @@ function getInputsForDay(weekN, dayN) {
       const composed = composeRepValue(inp.value, inp.dataset.load);
       data[ex][s] = composed === null ? '-' : composed;
     } else {
-      data[ex][s] = inp.value || '-';
+      const repsInp = inp.parentElement && inp.parentElement.querySelector('.acc-reps');
+      const wt = String(inp.value || '').trim();
+      if (repsInp && /^\d+(?:\.\d+)?$/.test(wt)) {
+        const r = cleanReps(repsInp.value) || cleanReps(repsInp.dataset.planReps); // cleared box → planned reps
+        data[ex][s] = r ? `${wt}×${r}` : wt;
+      } else {
+        data[ex][s] = inp.value || '-';
+      }
     }
   });
   // Primary lifts — combine reps × weight per set
@@ -2132,13 +2157,25 @@ function openVBLogger() {
   document.querySelectorAll('.vb-feel').forEach(c => c.classList.remove('selected'));
   document.querySelectorAll('.vb-pain-chip').forEach(c => c.classList.remove('selected'));
   document.getElementById('vbNotes').value = '';
-  // Date display
+  // Date: today by default; any day in the last 30 can be picked
   const now = new Date();
-  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  document.getElementById('vbModalDate').textContent = `Today — ${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}`;
+  const dateInp = document.getElementById('vbDate');
+  dateInp.value = isoDay(now);
+  dateInp.max = isoDay(now);
+  dateInp.min = isoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - VB_MAX_DAYS_BACK));
+  onVBDateChange();
   document.getElementById('vbModal').classList.add('visible');
   haptic(8);
+  updateVBSaveButton();
+}
+function onVBDateChange() {
+  const now = new Date();
+  const d = vbDateFromInput(document.getElementById('vbDate').value, now);
+  document.getElementById('vbDateErr').hidden = !!d;
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const isToday = d && isoDay(d) === isoDay(now);
+  document.getElementById('vbModalDate').textContent = d ? `${isToday ? 'Today' : 'Past session'} — ${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}` : 'Pick a date';
   updateVBSaveButton();
 }
 function closeVBLogger() {
@@ -2166,7 +2203,9 @@ function toggleVBPain(p) {
 function updateVBSaveButton() {
   const btn = document.getElementById('vbSaveBtn');
   if (!btn) return;
-  btn.disabled = !(vbState.type && vbState.felt);
+  const dateInp = document.getElementById('vbDate');
+  const dateOk = !dateInp || !!vbDateFromInput(dateInp.value, new Date());
+  btn.disabled = !(vbState.type && vbState.felt && dateOk);
 }
 async function saveVBSession() {
   if (!vbState.type || !vbState.felt) return;
@@ -2174,7 +2213,9 @@ async function saveVBSession() {
   const btn = document.getElementById('vbSaveBtn');
   btn.disabled = true;
   btn.textContent = 'Saving...';
-  const date = new Date().toLocaleDateString('en-US');
+  const day = vbDateFromInput(document.getElementById('vbDate').value, new Date());
+  if (!day) { btn.disabled = false; btn.textContent = 'Save session'; onVBDateChange(); return; }
+  const date = day.toLocaleDateString('en-US'); // the day it happened (today unless changed)
   const row = [date, vbState.type, vbState.felt, vbState.pain.join(', '), vbState.notes];
   try {
     queueSave({ id: newSaveId(), tab: 'VB Sessions', rows: [row], legacy: [{ tab: 'VB Sessions', row }], label: 'Volleyball session' });

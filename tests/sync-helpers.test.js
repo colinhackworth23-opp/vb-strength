@@ -134,6 +134,19 @@ test('splitRepPlan: Block 2 pull-up cells give the load and a target-reps hint',
   assert.strictEqual(run("composeRepValue('5', splitRepPlan('+15×5').load)"), '15x5');
 });
 
+test('volleyball date: today or up to 30 days back, never the future', () => {
+  const { run } = makeEnv();
+  const ok = iso => run(`!!vbDateFromInput(${JSON.stringify(iso)}, new Date(2026, 11, 11, 22, 30))`);
+  assert.strictEqual(ok('2026-12-11'), true, 'today');
+  assert.strictEqual(ok('2026-12-04'), true, 'a week ago');
+  assert.strictEqual(ok('2026-11-11'), true, '30 days back');
+  assert.strictEqual(ok('2026-11-10'), false, '31 days back');
+  assert.strictEqual(ok('2026-12-12'), false, 'tomorrow');
+  assert.strictEqual(ok(''), false);
+  assert.strictEqual(ok('2026-02-30'), false);
+  assert.strictEqual(run("vbDateFromInput('2026-12-04', new Date(2026, 11, 11)).toLocaleDateString('en-US')"), '12/4/2026');
+});
+
 // ── Outbox: Gap A ──
 test('queueSave refuses a job with no rows and stores nothing', () => {
   const { run, store, calls } = makeEnv();

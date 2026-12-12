@@ -109,6 +109,19 @@ function describeRepValue(stored) {
   if (/^bw$/i.test(s)) return 'BW (reps not recorded)';
   return repEsc(s);
 }
+// Volleyball logger date: "YYYY-MM-DD" from the date field → a local Date, or null if it is in the future
+// or more than 30 days back (SPEC.md "Volleyball log: choose the date").
+const VB_MAX_DAYS_BACK = 30;
+function vbDateFromInput(iso, now) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!m) return null;
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  if (d.getMonth() !== +m[2] - 1) return null; // e.g. Feb 30
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((today - d) / 86400000);
+  return days >= 0 && days <= VB_MAX_DAYS_BACK ? d : null;
+}
+function isoDay(d) { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
 function localSessionId(date, dayLabel) {
   const p = n => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}-${dayLabel}`;

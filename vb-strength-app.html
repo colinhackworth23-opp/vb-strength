@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
 <title>VB Strength Program</title>
-<link rel="stylesheet" href="app.css?v=20261211a">
+<link rel="stylesheet" href="app.css?v=20261211b">
 </head>
 <body>
 <div class="app">
@@ -181,6 +181,12 @@
     </div>
 
     <div class="vb-modal-section">
+      <div class="vb-modal-label">Date <span class="vb-modal-optional">change it to log a past session</span></div>
+      <input class="vb-date" id="vbDate" type="date" onchange="onVBDateChange()" aria-label="Session date">
+      <div class="vb-date-err" id="vbDateErr" hidden>Pick today or a day in the last 30 days.</div>
+    </div>
+
+    <div class="vb-modal-section">
       <div class="vb-modal-label">Session Type</div>
       <div class="vb-chip-grid">
         <button class="vb-chip" data-type="Morning" onclick="setVBType('Morning')">Morning</button>
@@ -297,6 +303,23 @@
   </div>
 </div>
 
+<!-- HOW TO RATE AND LOG — wording owned by the Coach (SPEC.md "In-app guide: how to rate and log") -->
+<div class="screen" id="screen-guide">
+  <div class="screen-title">How to rate and log</div>
+  <div class="screen-sub">Same rules every session, so the suggestions stay honest</div>
+  <div class="section guide-sec" id="guide-effort"><div class="section-header">Effort (Easy / Right / Grind)</div><div class="guide-body"><p>Rate the hardest set of the exercise.</p><ul><li><b>Easy:</b> 4 or more reps left. Bar speed stayed fast.</li><li><b>Right:</b> about 2-3 reps left. Hard but clean.</li><li><b>Grind:</b> 0-1 reps left, slow reps, or form slipped.</li><li>Not sure? Pick Right. Sunday uses this rating to set next week's weight: Easy goes up more, Right goes up a little, Grind comes down a little.</li></ul></div></div>
+  <div class="section guide-sec" id="guide-reps"><div class="section-header">Reps</div><div class="guide-body"><p>The box is filled with the planned reps. Change it only if you did more or fewer. Fewer reps lowers next week’s suggestion; more raises it.</p></div></div>
+  <div class="section guide-sec" id="guide-notes"><div class="section-header">Notes</div><div class="guide-body"><p>Anything worth knowing next week: a form issue, a swap, how a joint felt. Writing “pain” flags the exercise for the Coach.</p></div></div>
+  <div class="section guide-sec" id="guide-pec"><div class="section-header">Pec rating (incline bench note)</div><div class="guide-body"><p>Write <code>pec N/10</code> every bench day.</p><ul><li>0-3 during warm-up and sets: run the plan.</li><li>Above 3, or still sore the morning after the last bench day: swap to DB floor press (fill in the swap row) and tell the Coach.</li><li>Two bench days in a row at 0-1: dips can start coming back.</li></ul></div></div>
+  <div class="section guide-sec" id="guide-knee"><div class="section-header">Knee</div><div class="guide-body"><p>Bulgarian split squat or any lower lift above 3/10 knee pain: stop the set and note it.</p></div></div>
+  <div class="section guide-sec" id="guide-home"><div class="section-header">Home days: Minimum and Bonus</div><div class="guide-body"><p>Minimum takes about 10 minutes and counts as a full session. Bonus is optional. A skipped home day is never a missed session.</p></div></div>
+  <div class="section guide-sec" id="guide-sunday"><div class="section-header">Sunday suggestions</div><div class="guide-body"><p>Every Sunday night the app suggests next week’s accessory weights. Accept, edit or decline each one; nothing changes until you do. A suggestion can go down after a Grind or missed reps; that is on purpose.</p></div></div>
+  <div class="section guide-sec" id="guide-checkins"><div class="section-header">Check-ins</div><div class="guide-body"><p>Answer honestly; a poor recovery answer makes the Coach hold or trim the next week.</p></div></div>
+  <div class="section guide-sec" id="guide-vb"><div class="section-header">Volleyball</div><div class="guide-body"><p>Log every session, with how it felt and any pain. Forgot one? Pick the date it happened.</p></div></div>
+  <div class="section guide-sec" id="guide-test"><div class="section-header">Test week (Week 11)</div><div class="guide-body"><p>Pick Floor, Good or Stretch from how the last warm-up single moved: fast and smooth = Stretch, normal = Good, slow or tired = Floor. Stop on any pain or failing form.</p></div></div>
+  <div class="spacer"></div>
+</div>
+
 <!-- PR CELEBRATION OVERLAY -->
 <div class="pr-overlay" id="prOverlay" onclick="dismissPR()">
   <canvas class="pr-confetti" id="prConfetti"></canvas>
@@ -316,14 +339,15 @@
   <button class="nav-btn" onclick="showScreen('program')"><div class="nav-icon on" id="ni-program"></div><span class="nav-lbl on" id="nl-program">Program</span></button>
   <button class="nav-btn" onclick="showScreen('warmup')"><div class="nav-icon" id="ni-warmup"></div><span class="nav-lbl" id="nl-warmup">Warm-up</span></button>
   <button class="nav-btn" onclick="showScreen('activity')"><div class="nav-icon" id="ni-activity"></div><span class="nav-lbl" id="nl-activity">Activity</span></button>
+  <button class="nav-btn" onclick="showScreen('guide')"><div class="nav-icon" id="ni-guide"></div><span class="nav-lbl" id="nl-guide">Guide</span></button>
   <button class="nav-btn" onclick="showScreen('maxes')"><div class="nav-icon" id="ni-maxes"></div><span class="nav-lbl" id="nl-maxes">Maxes</span></button>
 </div>
 
 <button class="sync-pill" id="syncPill" hidden onclick="flushOutbox()"></button>
-<script src="program.js?v=20261211a"></script>
-<script src="sync.js?v=20261211a"></script>
-<script src="proposals.js?v=20261211a"></script>
-<script src="app.js?v=20261211a"></script>
+<script src="program.js?v=20261211b"></script>
+<script src="sync.js?v=20261211b"></script>
+<script src="proposals.js?v=20261211b"></script>
+<script src="app.js?v=20261211b"></script>
 </div>
 </body>
 </html>

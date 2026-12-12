@@ -16,7 +16,7 @@ Beach volleyball strength program, as a home-screen web app. Live at
 | `sw.js` | Service worker: opens from the phone's copy when signal is bad |
 | `apps-script/Code.gs` | The Google Apps Script behind the sheet (copy of what's deployed) |
 
-To check the save outbox, the pull-up helpers and the per-day read-only lock helpers after a change, run `node tests/sync-helpers.test.js` (plain Node, no packages, no network).
+To check the save outbox, the pull-up helpers and the per-day read-only lock helpers after a change, run `node tests/sync-helpers.test.js` (plain Node, no packages, no network). It also covers the pull-up plan cells and the volleyball date limits.
 
 New block: add it to `BLOCKS` in `program.js` (id, start Monday, starting TMs) and update `WEEKS`; the app switches on that date by itself.
 
