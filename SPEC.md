@@ -235,7 +235,7 @@ Add these to the short form:
 - Not verified (needs Colin's phone): how the "optional" tag looks and whether it crowds the set boxes on a small screen; the real first Week 8 save into Sets; whether the Sunday Nov 15 run keeps the four-value cells.
 
 ### Held or untouched weeks fall back to the old plan (Week 8 hip thrust)
-- Status: Proposed
+- Status: Rejected (superseded 2026-12-11 by "Accessory progression formula with logged reps", which always proposes when the result differs from the plan)
 - Raised by: Colin (asked why Week 8 hip thrust is lighter than Week 7); drafted by Coach
 - Problem: The Sunday run only writes a weight into the Program cell for the one week it proposes. When it makes no proposal (a "Grind" rating, a pain note, or nothing above plan), the next week keeps the original planned weight. For lifts Colin has been outrunning, that is a drop. Example: hip thrust W6 295/325/365 (rated Right), W7 305/335/375 (rated Grind, "maxing out, struggling to maintain good form"), W8 plan 275/305/340 (the original plan). The run correctly held the weight but nothing carried last week's weights forward, so the plan fell 30-35 lb. The same pattern affects other lifts with no proposal for the week (for example Romanian deadlift, front squat, seated calf raise and most home-day dumbbell work).
 - Behavior (suggest-and-confirm, never auto-apply):
@@ -327,7 +327,7 @@ Add these to the short form:
      - Floor DB fly (home upper) becomes **neutral-grip DB floor press**, 3 x 12, superset A with lateral raise. Plan cell `30 / 30 / 30` (per hand), Increment 2. The floor stops the elbow so there is no deep pec stretch. New exercise id needed.
      - RDL and hip thrust go from 3 x 10 to **3 x 8**. Week 1 is a re-entry week like the primary lifts: 90% of the last full Block 1 session, rounded to the nearest 5 lb (RDL Week 9 185 / 205 / 245 → **165 / 185 / 220**; hip thrust Week 9 305 / 335 / 375 → **275 / 300 / 340**). Week 2 onward starts at the Block 1 Week 9 loads (RDL 185 / 205 / 245, hip thrust 305 / 335 / 375) and the Sunday run progresses from there.
      - **Starting loads for every other accessory** (Dev must not invent them): Week 1 = 90% of the last Block 1 full-week session (Week 9, or the latest week logged before Week 10), rounded to the nearest 5 lb (dumbbells: the nearest dumbbell at or below); bodyweight, band and rep-logged cells copy unchanged. Weeks 2 - 9 = the last Block 1 full-week load (flat); the Sunday run proposes increases on top. Week 10 deload = 2 sets at about 80% of Week 9's plan. If an exercise was not logged in Block 1 Weeks 7 - 9, copy its Block 1 Week 9 Program cell.
-     - **Flat plans and the Hold gap.** Because Weeks 2 - 9 are flat, the "Held or untouched weeks fall back to the old plan" item above would hit every accessory every week: an accepted increase in Week N is followed by the old flat value in Week N+2. That item should ship with Block 2 (or before Sunday Dec 20, the first run that can produce Block 2 proposals). It is still Proposed and needs Colin's approval.
+     - **Flat plans.** Weeks 2 - 9 are flat, so the Sunday run must propose whenever its result differs from the plan. That is handled by "Accessory progression formula with logged reps" (Ready), which replaces the Hold item.
      - Single-arm DB clean and jerk stays on Wednesday as in Block 1 (it was dropped only for the test week).
      - **Friday finish reordered, and a gym Bulgarian split squat added** (Colin's idea, approved 2026-12-11). After the hex bar: superset A = barbell hip thrust + seated calf raise; superset B = **DB Bulgarian split squat** + landmine rotation (new pairing, last in the session). Bulgarian split squat: 2 x 8 per leg, effort about 7 (2-3 reps left, never a Grind), rear foot low as in the home cue. Plan cell `30 / 30` (per hand), Increment 5; Week 1 the same (no 90% rule, it is new at this load). It uses a new gym exercise id, separate from the home `db-bulgarian-split-squat`, so home and gym loads do not mix. Knee rule: knee pain above 3/10 during the set means stop and note it; the Coach decides the next week. The home Bulgarian split squat stays a Tuesday bonus.
      - Hang clean 4 x 3, front squat 3 x 5, hip thrust, landmine rotation, calves, core and prehab: unchanged sets and reps. Hang clean is exempt from the 90% Week 1 rule (speed decides its load, as in Block 1): copy its Block 1 Week 9 Program cell.
@@ -351,7 +351,7 @@ Add these to the short form:
 - Edge cases: Block 2 start slips (illness, travel): shift all dates, keep week numbers. A missed week: repeat it, do not skip ahead. Week 11 skipped: test in Block 3 Week 1 instead.
 - Risks: heavier loads than Block 1 from the higher TMs; a recurring pec flare; hex bar and bench TMs derived from non-standard top sets.
 - Rollback: tag the repo before the change; restore the Program tab from `Program fall-2026-b1` and switch `PROGRAM_BLOCK` / `PROGRAM_START` back.
-- Dependencies: the Week 11 test-week code is reused; the "Held or untouched weeks" item (Proposed) should ship by Sunday Dec 20.
+- Dependencies: the Week 11 test-week code is reused; the accessory formula item (Ready) governs Sunday proposals from Dec 20.
 - Success check: By Week 4 all four Block 2 primary lifts are logged weekly with effort ratings; by Week 8 the Coach's TM review shows squat and hex up or held with no pec flare above 3/10; Week 11 shows squat 270+, hex 380+, incline bench 195+ (Heuristic goals), and 11-12 bodyweight pull-ups.
 - Open questions for Colin: answered 2026-12-11. No travel over the holidays, no tournaments between Dec 14 and Feb 21 (deload stays in Week 10), and his gym has a landmine attachment (landmine press stays in).
 
@@ -365,6 +365,33 @@ Add these to the short form:
   - Choosing a past date saves the row with that date in the VB Sessions tab, and the activity feed shows it on that day.
   - A future date or a date more than 30 days back cannot be saved.
 - Rationale: Heuristic. Playing load only helps the Coach if it lands in the right week.
+
+### Accessory progression formula with logged reps (replaces the step rule and the Hold item)
+- Status: Ready (Colin approved 2026-12-11: "do formula with adding rep count")
+- Raised by: Colin; written by Coach
+- Problem: The Sunday run adds 2 / 1 / 0 increments for Easy / Right / Grind. The step sizes are arbitrary, a Grind produces no proposal, and "propose only if above the plan" lets the next week fall back to an old, lower plan (the Week 8 hip thrust). Accessories log weight only, so the run assumes every planned rep was done.
+- Behavior:
+  1. **Log reps on loaded accessories (Dev).** Every accessory that has an Increment and a numeric plan gets a reps box beside each weight box, like the primary lifts (`lift-input-reps`), prefilled with the planned reps from the exercise's `meta` ("3 × 8" → 8; "8 ea" → 8). Colin changes it only when he got fewer or more. Save `Value` as `weight×reps` and fill the Sets `Weight` and `Reps` columns, as the primary lifts do. Bodyweight, band, timed and rep-logged exercises are unchanged.
+  2. **Formula (Sunday run), for exercises whose planned reps are 6 - 12.** Use the session's top (heaviest) set: weight `w`, reps done `r` (logged; if missing, the planned reps), planned reps `R`.
+     - Reps in reserve felt (`RIR_felt`) from the effort rating: Easy 4, Right 2, Grind 0; no rating counts as Right.
+     - Estimated max: `e = w × (1 + (r + RIR_felt) / 30)`. Next top set: `w_next = e / (1 + (R + 2) / 30)` (target 2 reps in reserve).
+     - Adjust: Right with all reps done (`r ≥ R`) adds one Increment on top (the overload step, since the formula alone returns the same weight). Easy is never less than +1 Increment. Grind is never less than −1 Increment.
+     - Cap the change at ±`max_jump_pct` (10%) of `w`. Round to the nearest Increment.
+     - Apply the same change in pounds to every set in the plan cell, keeping its shape (e.g. 185 / 205 / 245 with +10 → 195 / 215 / 255). The `To` keeps the plan's number of sets.
+     - Worked examples (hip thrust, 3 × 8, top set 375, Increment 10): Right, 8 reps → 385. Easy, 8 reps → 390. Grind, 8 reps → 360. Right but 6 reps → about 355.
+  3. **Exercises with planned reps above 12** (lateral raises, face pulls, most calf work) keep the old rule: Easy +`easy_steps`, Right +`right_steps`, Grind repeat the last weights. Epley is unreliable that high.
+  4. **Always propose when the result differs from next week's plan**, up or down (replaces "only if above what the plan already says"). This removes the fall-back problem: a Grind or a missed rep gives a "repeat" or "reduce" proposal instead of silence. Exception: after Block 2 Week 1 (the re-entry week at about 90%), propose only increases, so the planned Week 2 loads are not pulled down.
+  5. **Pain note on an exercise:** propose repeating the last weights, flag it "pain: Coach to review", and the Coach decides any reduction that week. A missed set (fewer sets logged than planned, not counting bonus or optional sets) proposes repeating the last weights.
+  6. Proposals stay suggest-and-confirm: nothing changes until Colin accepts, edits or declines.
+- Rationale: Autoregulating load from reported effort is a reasonable approach (Moderate evidence for RPE/RIR-based autoregulation versus fixed steps). The Epley conversion between reps and load is standard but individual and loosest above about 10 reps, on machines and on small muscles (Heuristic for accessories). The effort-to-RIR mapping (Easy 4, Right 2, Grind 0) and the 2-RIR target are Heuristic; the Coach can tune them after Block 2 Week 4.
+- UI notes: one reps box per set, prefilled, so a normal session adds no taps.
+- Data impact: Sets `Value` / `Weight` / `Reps` already exist; accessories start filling `Reps`. No schema change. RULES.md step 4 and the scheduled-task prompt change (Coach).
+- Edge cases: reps box cleared → use planned reps; reps typed higher than planned → counts (fewer reps in reserve than it looks, so it pushes the load up); a plan cell with one value; dumbbell exercises round to the Increment (2 or 5). Until Dev ships the reps box, the run uses planned reps.
+- Risks: more proposals each Sunday, including reductions. Wrong RIR mapping for Colin: watch whether Easy/Grind proposals feel right in Weeks 1-4.
+- Rollback: revert RULES.md step 4 and the prompt to the step rule; the reps box can stay.
+- Dependencies: Block 2 setup; proposals filtered to the current block.
+- Success check: by Block 2 Week 4, no accessory is planned below what Colin lifted the previous week unless the run proposed a reduction he accepted, and accessory top sets trend up.
+- Supersedes: "Held or untouched weeks fall back to the old plan (Week 8 hip thrust)", which is closed as folded into this item.
 
 ## Backlog / ideas
 - Unticked sets are saved as if done: `saveSession` collects every set box that has a value, whether or not its check circle was ticked, so a set skipped on the day but still showing its planned weight is logged as performed. The Sunday assessment then reads that planned weight as the actual one. Week 8's optional extra sets are the only case handled so far. Needs a decision from Colin and the Coach (save only ticked sets, or warn on unticked ones) before any change, because it alters what gets logged for every exercise. (Raised by: Dev)
@@ -386,6 +413,7 @@ Add these to the short form:
 | 2026-11-20 | Read-only lock moves from the whole week to each saved day | Colin saved Friday early and lost editing for the rest of Week 8 | If Colin needs to correct a saved day (an unlock option would be a new item) |
 | 2026-11-09 | Week 8 extra sets are saved only when ticked; the Sunday assessment ignores them | Otherwise a skipped extra set would be logged as done and, for RDL and hip thrust, read as a missed set | After Week 8, with the unticked-sets backlog item |
 | 2026-12-11 | Block 2 proposal: strength and power, TMs squat 255 / bench 190 / hex bar 365 / OHP 115, starts Dec 14 | Week 11 test set new TMs; the right pec flare adds a pain gate for bench and removes dips | TM reviews in Weeks 4 and 8 |
+| 2026-12-11 | Accessory progression by formula (effort as reps in reserve, Epley) with logged reps; always propose when different from plan | Colin asked for science behind accessory loads; also fixes the fall-back-to-old-plan problem | Block 2 Week 4 |
 
 ## Gym friction log
 Real-world annoyances or failures. Each may become an item above.
