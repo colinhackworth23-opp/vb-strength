@@ -443,6 +443,8 @@ Add these to the short form:
 | 2026-11-09 | Week 8 extra sets are saved only when ticked; the Sunday assessment ignores them | Otherwise a skipped extra set would be logged as done and, for RDL and hip thrust, read as a missed set | After Week 8, with the unticked-sets backlog item |
 | 2026-12-11 | Block 2 proposal: strength and power, TMs squat 255 / bench 190 / hex bar 365 / OHP 115, starts Dec 14 | Week 11 test set new TMs; the right pec flare adds a pain gate for bench and removes dips | TM reviews in Weeks 4 and 8 |
 | 2026-12-11 | Accessory progression by formula (effort as reps in reserve, Epley) with logged reps; always propose when different from plan | Colin asked for science behind accessory loads; also fixes the fall-back-to-old-plan problem | Block 2 Week 4 |
+| 2026-12-11 | Readiness gates (hold increases on Worse knee/shoulder, Dragging energy, volleyball spike) cancelled | Colin's call; pain notes and Grind ratings still drive holds and reductions | If recovery check-ins stay poor in Block 2 |
+| 2026-12-11 | Not adding jump tracking, volleyball effort x minutes, or a season plan for now | No reliable jump measurement; load detail not worth the taps; no tournament calendar yet | When a season calendar exists |
 
 ## Gym friction log
 Real-world annoyances or failures. Each may become an item above.
