@@ -2304,6 +2304,8 @@ body.prop-sheet-open { overflow: hidden; }
 .prop-note { margin-top: var(--s2); }
 
 /* Optional extra set (Week 8): small tag next to the set label */
+.min-badge { display:inline-block; margin-left:6px; padding:1px 6px; border-radius:4px; font-size:10px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; background:var(--green-bg, #e6f0e0); color:var(--green, #3d6b2a); vertical-align:middle; }
+.min-badge.bonus { background:transparent; color:inherit; opacity:.6; border:1px solid currentColor; }
 .opt-tag { display: block; font-size: 9px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .65; line-height: 1.1; }
 
 /* Week 11 test week: top-set chooser and estimated max */

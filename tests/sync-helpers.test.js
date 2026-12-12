@@ -123,6 +123,17 @@ test('describeRepValue: every stored format already in the Sets tab', () => {
   assert.strictEqual(d('<b>x</b>'), '&lt;b&gt;x&lt;/b&gt;');
 });
 
+test('splitRepPlan: Block 2 pull-up cells give the load and a target-reps hint', () => {
+  const { run } = makeEnv();
+  const sp = v => JSON.parse(run('JSON.stringify(splitRepPlan(' + JSON.stringify(v) + '))'));
+  assert.deepStrictEqual(sp('+15×5'), { load: '+15', reps: 5 });
+  assert.deepStrictEqual(sp('+40x2'), { load: '+40', reps: 2 });
+  assert.deepStrictEqual(sp('BW×5'), { load: 'BW', reps: 5 });
+  assert.deepStrictEqual(sp('+20'), { load: '+20', reps: null });
+  assert.deepStrictEqual(sp('BW'), { load: 'BW', reps: null });
+  assert.strictEqual(run("composeRepValue('5', splitRepPlan('+15×5').load)"), '15x5');
+});
+
 // ── Outbox: Gap A ──
 test('queueSave refuses a job with no rows and stores nothing', () => {
   const { run, store, calls } = makeEnv();

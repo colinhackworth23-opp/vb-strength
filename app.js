@@ -2,7 +2,7 @@
 
 const CURRENT_WEEK = 1;
 const DAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-const TM = { squat:235, bench:170, dl:325, ohp:115 };
+const TM = { squat:255, bench:190, dl:365, ohp:115 }; // Block 2 starting TMs; the phone's saved TMs override these
 
 // ── Local cache — convenience layer, Google Sheets remains source of truth ──
 const CACHE_KEY = 'vb-strength-cache-v4';
@@ -195,6 +195,23 @@ function restoreCheckmarks() {
       inp.classList.add('done');
     }
   });
+}
+// When a new block starts, the phone's per-week notes from the old block (typed inputs, ticks, effort taps, readiness,
+// check-ins, progression offsets) would land on the new block's weeks with the same numbers. Move them into an archive
+// (nothing is deleted) and set the new block's starting TMs once.
+const BLOCK_LABEL_N = 2; // the weeks on screen are Block 2's
+const BLOCK_SCOPED_KEYS = ['inputs', 'checks', 'effort', 'verdicts', 'readiness', 'checkins', 'prog', 'progSig', 'sugDismiss', 'testTMs', 'doneWeeks'];
+function migrateBlockCache() {
+  const c = loadCache();
+  const was = c.block || 'fall-2026-b1'; // older phones never recorded a block
+  if (was === PROGRAM_BLOCK) { if (!c.block) { c.block = PROGRAM_BLOCK; saveCache(c); } return false; }
+  if (!c.archive) c.archive = {};
+  const arch = c.archive[was] || (c.archive[was] = {});
+  BLOCK_SCOPED_KEYS.forEach(k => { if (c[k] !== undefined) { arch[k] = c[k]; delete c[k]; } });
+  if (CURRENT_BLOCK.tms) c.tms = { ...CURRENT_BLOCK.tms };
+  c.block = PROGRAM_BLOCK;
+  saveCache(c);
+  return true;
 }
 function applyCachedTMs() {
   const cache = loadCache();
@@ -1134,22 +1151,24 @@ function accRow(ex, weekN, dayN, isWorking, locked, prep) {
     const checkFn = isWorking ? `handleSetCheck(this,true${restArg})` : `handleSetCheck(this,false${restArg})`;
     if (repLogged) {
       // Planned load is a label (tap to change it for this set); the box is for reps and starts empty
-      const plan = String(v);
+      const planSplit = splitRepPlan(v); // "+15×5" → load +15, target 5 reps (shown as the hint; the box stays empty)
+      const plan = planSplit.load;
       const savedLoad = ((loadCache().inputs || {})[`w${weekN}d${dayN}:${ex.name}:s${si}:reps:load`]);
       const load = (savedLoad ? normalizeLoadInput(savedLoad) : null) || plan; // only a load changed on this phone overrides the plan
       return `<div class="set-wrap">
       <span class="set-lbl">S${si+1}</span>
       <button type="button" class="set-load${load !== plan ? ' edited' : ''}" onclick="editSetLoad(this)"${disAttr} aria-label="Load for set ${si+1}">${repEsc(loadLabel(load))}</button>
       <div class="set-input-row">
-        <input id="${id}" class="set-input rep-input" data-week="${weekN}" data-day="${dayN}" data-ex="${ex.name}" data-exid="${ex.id || exId(ex.name)}" data-s="${si}" data-type="reps" data-replog="1" data-plan="${repEsc(plan)}" data-load="${repEsc(load)}" type="text" value="" placeholder="reps" inputmode="numeric" pattern="[0-9]*" maxlength="2" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,2)"${disAttr}${nologAttr}>
+        <input id="${id}" class="set-input rep-input" data-week="${weekN}" data-day="${dayN}" data-ex="${ex.name}" data-exid="${ex.id || exId(ex.name)}" data-s="${si}" data-type="reps" data-replog="1" data-plan="${repEsc(plan)}" data-load="${repEsc(load)}" type="text" value="" placeholder="${planSplit.reps ? planSplit.reps + ' reps' : 'reps'}" inputmode="numeric" pattern="[0-9]*" maxlength="2" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,2)"${disAttr}${nologAttr}>
         ${!locked ? `<div class="set-check" onclick="${checkFn}"></div>` : ''}
       </div>
     </div>`;
     }
-    const opt = !prep && isOptionalSet(weekN, ex.id || exId(ex.name), si, ex.sets.length);
+    const bonus = !prep && ex.homeMin !== undefined && si >= ex.homeMin;
+    const opt = bonus || (!prep && isOptionalSet(weekN, ex.id || exId(ex.name), si, ex.sets.length));
     const optAttr = opt ? ' data-optional="1"' : '';
     return `<div class="set-wrap">
-      <span class="set-lbl">S${si+1}${opt ? '<span class="opt-tag">optional</span>' : ''}</span>
+      <span class="set-lbl">S${si+1}${opt ? `<span class="opt-tag">${bonus ? 'bonus' : 'optional'}</span>` : ''}</span>
       <div class="set-input-row">
         <input id="${id}" class="set-input" data-week="${weekN}" data-day="${dayN}" data-ex="${ex.name}" data-exid="${ex.id || exId(ex.name)}" data-s="${si}" type="text" value="${v}" inputmode="text"${optAttr}${disAttr}${nologAttr}>
         ${!locked ? `<div class="set-check"${optAttr} onclick="${checkFn}"></div>` : ''}
@@ -1166,7 +1185,7 @@ function accRow(ex, weekN, dayN, isWorking, locked, prep) {
     const v = getVerdict(weekN, ex.name);
     const topSet = ex.sets[ex.sets.length - 1];
     const nextVal = bumpVal(topSet, ex.inc);
-    verdictHTML = `<div class="prog-verdict${allSetsChecked(weekN, dayN, ex.name, ex.sets.length - (isOptionalSet(weekN, ex.id || exId(ex.name), ex.sets.length - 1, ex.sets.length) ? 1 : 0)) ? ' revealed' : ''}" data-ex="${ex.name}" data-inc="${ex.inc}" data-week="${weekN}">
+    verdictHTML = `<div class="prog-verdict${allSetsChecked(weekN, dayN, ex.name, ex.homeMin !== undefined && ex.homeMin > 0 ? Math.min(ex.homeMin, ex.sets.length) : ex.sets.length - (isOptionalSet(weekN, ex.id || exId(ex.name), ex.sets.length - 1, ex.sets.length) ? 1 : 0)) ? ' revealed' : ''}" data-ex="${ex.name}" data-inc="${ex.inc}" data-week="${weekN}">
       <span class="prog-q">Next week?</span>
       <button class="prog-chip prog-clean${v==='clean'?' selected':''}" onclick="tapVerdict(this,'clean')">Clean → ${nextVal}</button>
       <button class="prog-chip prog-hold${v==='hold'?' selected':''}" onclick="tapVerdict(this,'hold')">Hold</button>
@@ -1176,7 +1195,7 @@ function accRow(ex, weekN, dayN, isWorking, locked, prep) {
     <div class="acc-header" onclick="toggleCue(this)">
       <div class="acc-header-left">
         <div class="acc-top">
-          <span class="acc-name">${ex.name}</span>${ex.ss ? `<span class="ss-badge">SS ${ex.ss}</span>` : ''}
+          <span class="acc-name">${ex.name}</span>${ex.ss ? `<span class="ss-badge">SS ${ex.ss}</span>` : ''}${ex.homeMin !== undefined ? `<span class="min-badge${ex.homeMin ? '' : ' bonus'}">${ex.homeMin ? 'Minimum' : 'Bonus'}</span>` : ''}
           <span class="acc-meta">${ex.meta||ex.vol||''}</span>
           <span class="acc-rec">rec: ${ex.rec}</span>
         </div>
@@ -1220,18 +1239,23 @@ function getPBTitle(dayN) {
   return 'Power block · explosiveness (15 min)';
 }
 
+function pullupPlanText(weekN) {
+  const ex = (ACC.pushPull || []).find(e => (e.id || exId(e.name)) === 'weighted-pull-up');
+  const sets = ex && !Array.isArray(ex.sets) ? (ex.sets[weekN] || []) : [];
+  if (!sets.length) return 'as listed';
+  const p = splitRepPlan(sets[0]);
+  return `${sets.length} sets of ${p.reps || '?'} at ${loadLabel(p.load)}`;
+}
 function getGymCallout(weekN, slot) {
-  const phase = weekN <= 2 ? 'Foundation — sets of 10, technique before load. Film your front squat rack position this week.'
-    : weekN <= 5 ? 'Build — sets of 8. The Clean chip is the ONLY thing that raises weight now; baselines stay flat.'
-    : weekN <= 9 ? 'Peak volume — sets of 6, heaviest working sets of the block.'
-    : 'Deload — light loads, same movements. Flush fatigue before Block 2.';
-  if (slot === 'lower') return `Block 1 Week ${weekN}. ${phase} Spanish squat holds go FIRST today, before you touch a bar — they quiet the knee down before squats.`;
-  if (slot === 'pushPull') return `Push + pull. Clean and jerk first while you are fresh, then pull-ups before any rowing. Pull-up protocol: ${weekN <= 2 ? 'bodyweight sets, 1 rep shy of failure.' : weekN <= 4 ? 'bodyweight sets plus banded negatives, 4s down.' : weekN <= 6 ? '+10 lbs, sets of 5.' : weekN <= 8 ? '+20 lbs, sets of 5.' : 'test your new ceiling.'} Bench and row are a superset — alternate them.`;
-  return `Power day. Hang cleans FIRST, 2.5 min rest, speed decides the load. Front squat right after while the rack position is grooved, then the hex bar. Hip thrusts replace Good Mornings this block — three spine-loaded lifts is already enough for one day.`;
+  const w = WEEKS[weekN - 1] || {};
+  const phase = w.deload ? 'Deload: light loads, same movements.' : `${w.phase}: sets of ${w.reps}, RPE ${w.rpe}.`;
+  if (slot === 'lower') return `Block ${BLOCK_LABEL_N} Week ${weekN}. ${phase} Spanish squat holds go FIRST today, before you touch a bar.`;
+  if (slot === 'pushPull') return `Push + pull. Clean and jerk first while you are fresh, then pull-ups (${pullupPlanText(weekN)}) before any rowing. Bench and row are a superset. Rate the pec in the bench note as pec N/10: above 3, fill in the bench swap row instead and tell the Coach.`;
+  return `Power day. Hang cleans FIRST, speed decides the load. Front squat while the rack position is grooved, then the hex bar. Finish with hip thrust + seated calf raise, then Bulgarian split squat + landmine rotation. Knee above 3/10 on the split squat: stop the set and note it.`;
 }
 function getHomeCallout(slot) {
-  if (slot === 'homeUpper') return 'Home upper — the session that builds the chest, arms and forearms you asked for. Pull-up practice first: sets at about half your max, never to failure. Overhead triceps extensions are new and they are the biggest gap your old program had.';
-  return 'Home lower + core, placed on Tuesday so Friday power day gets fresh legs. Rear foot LOW on Bulgarians — about 12 inches, not the couch. Everything here is joint insurance plus your third calf dose of the week.';
+  if (slot === 'homeUpper') return 'Home upper. MINIMUM (about 10 minutes, counts as a full session): pull-up practice, the first 2 sets of the floor press, band pull-aparts. Everything marked Bonus is optional and saved only if ticked.';
+  return 'Home lower + core. MINIMUM (about 10 minutes, counts as a full session): Spanish squat holds, the first 2 sets of Swiss ball leg curls and single-leg calf raises. Everything marked Bonus is optional and saved only if ticked. Rear foot LOW on Bulgarians.';
 }
 
 function buildGymDay(weekN, slot, w, loads, calDay) {
@@ -1278,6 +1302,7 @@ function buildGymDay(weekN, slot, w, loads, calDay) {
   } else if (loads[primaryKey] && loads[primaryKey].ws.length) {
     const pairNote = slot === 'pushPull' ? ' · SS A with chest-supported row' : '';
     h += `<div class="section"><div class="section-header">${liftNames[primaryKey]} · primary lift${pairNote}</div>${liftRows(loads, primaryKey, liftNames[primaryKey], w, slotIdx, locked)}</div>`;
+    if (slot === 'pushPull' && !w.deload) h += `<div class="section"><div class="section-header">Bench swap · only if the pec says so</div>${accRow({ ...BENCH_SWAP, sets: BENCH_SWAP.sets.slice() }, weekN, slotIdx, false, locked)}</div>`;
   }
   h += `<div class="section"><div class="section-header">Accessories · tap for cues + last time</div>${accRows(ACC[slot], weekN, slotIdx, false, locked)}</div>`;
   // Conditioning finisher — Friday only, from Week 3, always last training item
@@ -1291,7 +1316,7 @@ function buildGymDay(weekN, slot, w, loads, calDay) {
   if (!locked) {
     h += `<div id="status-${weekN}-${slotIdx}"></div>`;
     h += `<button class="save-btn" onclick="saveSession(${weekN},${slotIdx},'${dayLabel}',this)">Save session to Google Sheets</button>`;
-    h += `<button class="share-btn" onclick="shareDay(${weekN-1},${calDay},'Block 1 · Week ${weekN} · ${dayLabel} — ${slot_title}')">Share this workout</button>`;
+    h += `<button class="share-btn" onclick="shareDay(${weekN-1},${calDay},'Block ${BLOCK_LABEL_N} · Week ${weekN} · ${dayLabel} — ${slot_title}')">Share this workout</button>`;
   }
   if (w.deload && slot === 'power') h += buildEndReport();
   return h + `<div class="spacer"></div>`;
@@ -1433,6 +1458,7 @@ function buildTestDay(weekN, slot, w, calDay) {
   const titles = { lower:'Test · back squat', pushPull:'Test · pull-ups + incline bench', power:'Test · hex bar deadlift' };
   let h = `<div style="padding:12px 16px 0"><span class="day-tag tag-lift">${titles[slot]}</span></div>`;
   if (locked) h += lockBannerHTML(weekN, calDay === undefined ? 5 : calDay);
+  if (TEST_WEEK.block !== PROGRAM_BLOCK) h += `<div class="callout c-amber">These test numbers are from the Block 1 test. The Coach reissues them from the Block 2 maxes in Week 10.</div>`;
   const readiness = getReadiness(weekN, slotIdx);
   if (!locked) {
     const opts = [['rough','😴','Rough night'],['okay','😐','Okay'],['fresh','💪','Fresh']];
@@ -1460,21 +1486,21 @@ function buildTestDay(weekN, slot, w, calDay) {
   if (!locked) {
     h += `<div id="status-${weekN}-${slotIdx}"></div>`;
     h += `<button class="save-btn" onclick="saveSession(${weekN},${slotIdx},'${dayLabel}',this)">Save session to Google Sheets</button>`;
-    h += `<button class="share-btn" onclick="shareDay(${weekN-1},${calDay},'Block 1 · Test week · ${dayLabel} — ${titles[slot]}')">Share this workout</button>`;
+    h += `<button class="share-btn" onclick="shareDay(${weekN-1},${calDay},'Block ${BLOCK_LABEL_N} · Test week · ${dayLabel} — ${titles[slot]}')">Share this workout</button>`;
   }
   return h + `<div class="spacer"></div>`;
 }
 
 function buildEndReport() {
-  const estStartTM = { squat: 230, bench: 170, dl: 315, ohp: 115 };
+  const estStartTM = { squat: 255, bench: 190, dl: 365, ohp: 115 }; // Block 2 starting TMs (Dec 14)
   const gains = {};
   ['squat','bench','dl','ohp'].forEach(k => { gains[k] = TM[k] - estStartTM[k]; });
   return `
   <div class="section" style="margin-top:20px">
     <div class="section-header">Program complete · end-of-program report</div>
     <div class="report-hero">
-      <div class="report-title">🏐 Block 1 — Hypertrophy complete</div>
-      <div class="report-body">You finished. Now let's build the next block from your actual data.</div>
+      <div class="report-title">🏐 Block 2 — Strength + power complete</div>
+      <div class="report-body">Training maxes now, against where Block 2 started on Dec 14. The test week comes next.</div>
     </div>
     <div style="padding:4px 0">
       <div class="report-stat"><span class="report-stat-label">Back Squat TM</span><span><span class="report-stat-val">${TM.squat} lbs</span>${gains.squat !== 0 ? `<span class="report-delta" style="color:${gains.squat > 0 ? 'var(--green)' : 'var(--red)'}">${gains.squat > 0 ? '+' : ''}${gains.squat}</span>` : ''}</span></div>
@@ -1483,7 +1509,7 @@ function buildEndReport() {
       <div class="report-stat"><span class="report-stat-label">OHP TM</span><span><span class="report-stat-val">${TM.ohp} lbs</span>${gains.ohp !== 0 ? `<span class="report-delta" style="color:${gains.ohp > 0 ? 'var(--green)' : 'var(--red)'}">${gains.ohp > 0 ? '+' : ''}${gains.ohp}</span>` : ''}</span></div>
     </div>
   </div>
-  <div class="callout c-blue" style="margin-top:12px">Block 1 — Hypertrophy complete. Share your Google Sheet and we'll build the off-season program from your actual data.</div>`;
+  <div class="callout c-blue" style="margin-top:12px">Block 2 complete. Get the Week 11 test numbers from the Coach before Monday.</div>`;
 }
 
 function buildWed(weekN, locked) {
@@ -1585,13 +1611,15 @@ function buildHomeDay(weekN, slot, w, calDay) {
   let h = `<div style="padding:12px 16px 0"><span class="day-tag tag-lift">${titles[slot]}</span></div>`;
   if (locked) h += lockBannerHTML(weekN, calDay === undefined ? 5 : calDay);
   h += `<div class="callout c-blue">${getHomeCallout(slot)}</div>`;
-  h += `<div class="section"><div class="section-header">Exercises · tap for cues + last time</div>${accRows(ACC[slot], weekN, slotIdx, false, locked)}</div>`;
+  const mins = HOME_MINIMUM[slot] || {};
+  const withMin = (ACC[slot] || []).map(ex => ({ ...ex, homeMin: mins[ex.id || exId(ex.name)] || 0 }));
+  h += `<div class="section"><div class="section-header">Exercises · Minimum first, Bonus optional</div>${accRows(withMin, weekN, slotIdx, false, locked)}</div>`;
   const homeCool = slot === 'homeUpper' ? ACC.cooldownHomeUpper : ACC.cooldownHomeLower;
   h += `<div class="section"><div class="section-header">Cool-down · optional</div>${accRows(homeCool, weekN, slotIdx, false, locked, true)}</div>`;
   if (!locked) {
     h += `<div id="status-${weekN}-${slotIdx}"></div>`;
     h += `<button class="save-btn" onclick="saveSession(${weekN},${slotIdx},'${dayLabel}',this)">Save to Google Sheets</button>`;
-    h += `<button class="share-btn" onclick="shareDay(${weekN-1},${calDay},'Block 1 · Week ${weekN} · ${dayLabel} — ${titles[slot]}')">Share this workout</button>`;
+    h += `<button class="share-btn" onclick="shareDay(${weekN-1},${calDay},'Block ${BLOCK_LABEL_N} · Week ${weekN} · ${dayLabel} — ${titles[slot]}')">Share this workout</button>`;
   }
   return h + `<div class="spacer"></div>`;
 }
@@ -1799,6 +1827,9 @@ function missingRepsNoteHTML(weekN, dayN) {
 }
 
 const INPUT_IDS = {}; // exercise name → id, filled from the inputs on screen
+function benchSwapped(weekN, dayN) {
+  return Array.from(document.querySelectorAll(`.set-input[data-week="${weekN}"][data-day="${dayN}"][data-exid="${BENCH_SWAP.id}"]`)).some(i => i.value.trim() !== '');
+}
 function getInputsForDay(weekN, dayN) {
   const data = {};
   // Accessories
@@ -1826,7 +1857,10 @@ function getInputsForDay(weekN, dayN) {
     if (!liftData[ex][s]) liftData[ex][s] = {};
     liftData[ex][s][type] = optionalSkipped(inp) ? '-' : (inp.value || '-');
   });
+  // Bench swap row filled in: the incline bench was not done, so its sets are not saved (bench history shows only real sets)
+  const swapped = benchSwapped(weekN, dayN);
   Object.entries(liftData).forEach(([ex, sets]) => {
+    if (swapped && /__bench$/.test(ex)) return;
     data[ex] = Object.values(sets).map(s => `${s.weight || '-'}×${s.reps || '-'}`);
   });
   return data;
@@ -2384,6 +2418,7 @@ onSync(ev => {
 });
 
 // ── Init ──
+migrateBlockCache();
 applyCachedTMs();
 applyCachedProgram(); // targets and cues from the Program tab copy on the phone
 applyLocalHistory(); // "last time" values from the copy on the phone, so they're there on first paint

@@ -52,8 +52,15 @@ function buildProposals(rows) {
     if (p.status === 'pending') { merged.decline = ''; merged.note = ''; merged.decided = ''; }
     out[p.id] = merged;
   });
+  // Week numbers restart in every block: a proposal made before this block started belongs to an older block's week
+  // and must not show on (or replace) this block's plan. The rows stay in the sheet.
+  Object.keys(out).forEach(id => { if (proposalBeforeBlock(out[id].created)) delete out[id]; });
   PROPOSALS = out;
   PROPOSAL_RUN_AT = runAt;
+}
+function proposalBeforeBlock(created) {
+  const t = Date.parse(created);
+  return !isNaN(t) && typeof PROGRAM_START !== 'undefined' && t < PROGRAM_START.getTime();
 }
 function proposalRowsFrom(data) {
   const rows = (data && data.rows ? data.rows.slice(1) : []).concat(pendingRows(PROPOSALS_TAB));

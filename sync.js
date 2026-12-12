@@ -81,6 +81,14 @@ function loadLabel(load) {
   if (lb !== null) return '+' + lb + ' lb';
   return String(load === null || load === undefined ? '' : load);
 }
+// A plan cell for a rep-logged set: "+15×5" → { load:'+15', reps:5 }, "BW×5" → { load:'BW', reps:5 },
+// "+20" or "BW" → { load, reps:null }. The target reps are only a hint; Colin types what he did.
+function splitRepPlan(v) {
+  const s = String(v === null || v === undefined ? '' : v).trim();
+  const m = /^(.*?)\s*[x×]\s*(\d{1,2})$/i.exec(s);
+  if (m) { const load = normalizeLoadInput(m[1]); if (load !== null) return { load, reps: parseInt(m[2], 10) }; }
+  return { load: s, reps: null };
+}
 // Value saved to the Sets tab for one set, or null when there are no valid reps (nothing is saved)
 function composeRepValue(reps, load) {
   const r = cleanReps(reps);
