@@ -446,6 +446,16 @@ Add these to the short form:
 - Rationale: Ratings only drive good suggestions if they are given the same way every time (Heuristic).
 - Dev notes (2026-12-11): a fifth "Guide" button in the bottom menu; a "?" beside every Felt row opens it at Effort. The text is part of the page, so it works offline. Screens are only hidden, so nothing typed is lost.
 
+### Block 2 Week 11 still shows Block 1's test numbers
+- Status: Ready (Coach, 2026-12-27; Colin found it)
+- Raised by: Colin
+- Problem: `TEST_WEEK` in `program.js` still holds Block 1's ramps, Floor/Good/Stretch options and goals (hex bar options 310 / 320 / 325, "Goal (estimated max): 350 solid · 340 floor. Today about 329"). In Block 2 the Week 11 cards show these, which read as Block 2's targets and sit below Colin's current hex max of 365.
+- Behavior: Until the Coach supplies Block 2's test numbers (planned for Week 10, Feb 15 - 21), Week 11 shows the test-week layout with no weights, options or goals, and one line on each test card: "Block 2 test numbers arrive in Week 10." No Block 1 test numbers appear anywhere in Block 2. When the Coach's numbers land, they replace that line.
+- Acceptance criteria:
+  - Opening Block 2 Week 11 shows no weight, option or goal from Block 1.
+  - Block 1's Week 11 history and saved test results are unchanged.
+- Rationale: A plan should never show a target below the athlete's current max (Heuristic).
+
 ## Backlog / ideas
 - Unticked sets are saved as if done: `saveSession` collects every set box that has a value, whether or not its check circle was ticked, so a set skipped on the day but still showing its planned weight is logged as performed. The Sunday assessment then reads that planned weight as the actual one. Week 8's optional extra sets are the only case handled so far. Needs a decision from Colin and the Coach (save only ticked sets, or warn on unticked ones) before any change, because it alters what gets logged for every exercise. (Raised by: Dev)
 - Sets tab Block column: the app writes `fall-2026-b1` as a 12th column, but the live Sets header and all 1,836 rows stop at column 11 (Save ID). The deployed Apps Script is probably older than `apps-script/Code.gs`, and RULES.md step 4 (`block_start`) may have no Block data to filter on. Needs Colin to compare the script in the Apps Script editor. (Raised by: Dev)
