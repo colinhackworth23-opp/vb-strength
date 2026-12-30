@@ -1218,7 +1218,7 @@ function accRow(ex, weekN, dayN, isWorking, locked, prep) {
     return `<div class="set-wrap">
       <span class="set-lbl">S${si+1}${opt ? `<span class="opt-tag">${bonus ? 'bonus' : 'optional'}</span>` : ''}</span>
       <div class="set-input-row">
-        <input id="${id}" class="set-input" data-week="${weekN}" data-day="${dayN}" data-ex="${ex.name}" data-exid="${ex.id || exId(ex.name)}" data-s="${si}" type="text" value="${v}" inputmode="text"${optAttr}${disAttr}${nologAttr}>${repsBox ? `<span class="acc-x">×</span><input class="acc-reps" data-week="${weekN}" data-day="${dayN}" data-ex="${ex.name}" data-s="${si}" data-type="reps" data-plan-reps="${plannedReps}" type="text" value="${plannedReps}" inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-label="Reps for set ${si+1}" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,2)"${optAttr}${disAttr}>` : ''}
+        <input id="${id}" class="set-input" data-week="${weekN}" data-day="${dayN}" data-ex="${ex.name}" data-exid="${ex.id || exId(ex.name)}" data-s="${si}" data-plan-val="${v}" type="text" value="${v}" inputmode="text"${optAttr}${disAttr}${nologAttr}>${repsBox ? `<span class="acc-x">×</span><input class="acc-reps" data-week="${weekN}" data-day="${dayN}" data-ex="${ex.name}" data-s="${si}" data-type="reps" data-plan-reps="${plannedReps}" type="text" value="${plannedReps}" inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-label="Reps for set ${si+1}" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,2)"${optAttr}${disAttr}>` : ''}
         ${!locked ? `<div class="set-check"${optAttr} onclick="${checkFn}"></div>` : ''}
       </div>
     </div>`;

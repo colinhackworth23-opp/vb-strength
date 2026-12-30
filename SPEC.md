@@ -468,6 +468,13 @@ Add these to the short form:
 - Day strip colors are left over from an older program (Wednesday is coloured as a volleyball day, Saturday as a pump day). Cosmetic. (Raised by: Dev, 2026-12-11 review)
 - Unticked home-day minimum sets still save (same as the backlog item above): a home day saved without doing it logs the prefilled BW sets. Same decision covers it. (Raised by: Dev, 2026-12-11 review)
 
+### Bug: accepting a proposal didn't change the weights shown (fixed 2026-12-29)
+- Status: Building (fixed, tested, pushed; Shipped once Colin sees an accepted change update his boxes)
+- Raised by: Colin (2026-12-29: Week 3 landmine press accepted 40 / 45 / 45, boxes stayed at 30)
+- Cause: Accept only replaced a box still showing the proposal's "From" value (the Program plan, 25). The box showed 30 because the in-app "Progression earned: +5" bump was already in it, so nothing matched. Same for every exercise with an earned bump (lat pulldown too). After a full reload the accepted numbers did show, unless the box held a typed value.
+- Fix: each box remembers what the app put in it; Accept and Undo replace any box still showing that, and never a typed value. Undo goes back to the plan plus the earned bump.
+- For the Coach: two progression systems now overlap. The in-app "Progression earned" bump (Block 1's Clean chips) and the Sunday proposals both raise accessories; an accepted proposal replaces the bumped numbers for that week, but in later weeks the bump stays on top of the Program plan. Worth deciding whether the in-app bump should stop in Block 2.
+
 ## Decision log
 | Date | Decision | Why | Revisit when |
 |------|----------|-----|--------------|

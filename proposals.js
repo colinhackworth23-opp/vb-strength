@@ -133,12 +133,25 @@ function updateProposalBanner() {
 }
 
 // ── What happens when you answer ──
+// What the boxes show with no accepted proposal: the week's plan plus any "Progression earned" bump
+function planWithoutProposal(p) {
+  const ex = findAccEx(p.exid);
+  if (!ex) return '';
+  let sets = Array.isArray(ex.sets) ? ex.sets : (ex.sets[p.week] || []);
+  if (ex.inc) { const off = getProgOffset(ex.name); if (off) sets = sets.map(v => bumpVal(v, off)); }
+  return joinSets(sets);
+}
 function setPlanInputs(weekN, exid, fromStr, toStr) {
   const from = splitSets(fromStr), to = splitSets(toStr);
   document.querySelectorAll(`.set-input[data-week="${weekN}"][data-exid="${exid}"]`).forEach(inp => {
     const i = parseInt(inp.dataset.s, 10);
-    // Only overwrite a box still showing the old plan — never something you typed
-    if (to[i] !== undefined && from[i] !== undefined && inp.value.trim() === from[i]) inp.value = to[i];
+    if (to[i] === undefined) return;
+    // Only overwrite a box still showing what the app put there, never something you typed. That can differ from
+    // the proposal's "from" (a "Progression earned" bump is already in the box), so compare with what was rendered.
+    const shown = inp.dataset.planVal !== undefined ? inp.dataset.planVal : from[i];
+    if (inp.value.trim() !== String(shown).trim()) return;
+    inp.value = to[i];
+    inp.dataset.planVal = to[i];
   });
 }
 function saveProposalState(p, status, extra) {
@@ -180,7 +193,7 @@ function undoProposal(id) {
   const p = PROPOSALS[id]; if (!p) return;
   const wasTo = p.to;
   saveProposalState(p, 'pending', { decline: '', note: '' });
-  setPlanInputs(p.week, p.exid, wasTo, p.from);
+  setPlanInputs(p.week, p.exid, wasTo, planWithoutProposal(p) || p.from);
   refreshProposalUI();
 }
 function stepProposal(id, dir) {
